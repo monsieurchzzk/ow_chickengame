@@ -28,10 +28,10 @@
 
   <nav class="nav-menu">
     <a href="#home" class="active" data-view-link="home">홈</a>
-    <a href="#">대회 정보</a>
-    <a href="#">역대 기록</a>
-    <a href="#">참가자</a>
-    <a href="#">명예의 전당</a>
+    <a href="#info" data-view-link="info">대회 정보</a>
+    <a href="#records" data-view-link="records">대회 기록</a>
+    <a href="#participants" data-view-link="participants">참가자</a>
+    <a href="#hall" data-view-link="hall">명예의 전당</a>
     <a href="#rules" data-view-link="rules">규정</a>
   </nav>
 
@@ -41,7 +41,7 @@
 </header>
 
 <main>
-  <section class="hero page-view" id="home" data-view="home">
+  <section class="hero page-view" id="home" data-view="home info records participants hall">
 
     <div class="hero-character">
       <img
@@ -72,7 +72,7 @@
       </div>
 
       <div class="quick-menu-cards">
-        <a href="#" class="quick-card">
+        <a href="#info" class="quick-card" data-view-link="info">
           <img
             src="assets/img/banner_button_v2.png"
             alt=""
@@ -80,13 +80,13 @@
           />
 
           <div class="quick-content">
-            <span class="quick-icon">🏆</span>
-            <span class="quick-text">역대 우승팀</span>
+            <span class="quick-icon">🎮</span>
+            <span class="quick-text">대회 정보</span>
             <span class="quick-arrow">›</span>
           </div>
         </a>
 
-        <a href="#" class="quick-card">
+        <a href="#records" class="quick-card" data-view-link="records">
           <img
             src="assets/img/banner_button_v2.png"
             alt=""
@@ -100,21 +100,7 @@
           </div>
         </a>
 
-        <a href="#" class="quick-card">
-          <img
-            src="assets/img/banner_button_v2.png"
-            alt=""
-            class="quick-card-bg"
-          />
-
-          <div class="quick-content">
-            <span class="quick-icon">👥</span>
-            <span class="quick-text">역대 참가자</span>
-            <span class="quick-arrow">›</span>
-          </div>
-        </a>
-
-        <a href="#" class="quick-card">
+        <a href="#hall" class="quick-card" data-view-link="hall">
           <img
             src="assets/img/banner_button_v2.png"
             alt=""
@@ -127,9 +113,59 @@
             <span class="quick-arrow">›</span>
           </div>
         </a>
+
+        <a href="#participants" class="quick-card" data-view-link="participants">
+          <img
+            src="assets/img/banner_button_v2.png"
+            alt=""
+            class="quick-card-bg"
+          />
+
+          <div class="quick-content">
+            <span class="quick-icon">👥</span>
+            <span class="quick-text">참가자</span>
+            <span class="quick-arrow">›</span>
+          </div>
+        </a>
       </div>
 
     </section>
+  </section>
+  <section class="archive-section page-view" id="info" data-view="info" hidden aria-labelledby="info-title">
+    <div class="section-heading"><span class="section-kicker">TOURNAMENT GUIDE</span><h2 id="info-title">대회 정보</h2><p>치킨게임 대회의 진행 방식과 주요 정보를 확인하세요.</p></div>
+    <div class="archive-panel"><span class="archive-panel-icon">🎮</span><div><h3>제3회 치킨게임</h3><p>오버워치 스트리머 토너먼트의 대회 안내가 이곳에 정리됩니다.</p></div><span class="archive-panel-badge">2026</span></div>
+    <p class="archive-work-status">현재 작업중...</p>
+  </section>
+  <section class="archive-section page-view" id="records" data-view="records" hidden aria-labelledby="records-title">
+    <div class="section-heading"><span class="section-kicker">TOURNAMENT RECORDS</span><h2 id="records-title">대회 기록</h2><p>회차별 경기 결과와 기록을 모아볼 수 있습니다.</p></div>
+    <div class="archive-panel"><span class="archive-panel-icon">📋</span><div><h3>경기 기록</h3><p>대회가 진행되면 경기 결과와 주요 기록이 이곳에 공개됩니다.</p></div><span class="archive-panel-badge">기록실</span></div>
+    <p class="archive-work-status">현재 작업중...</p>
+  </section>
+  <section class="archive-section page-view" id="participants" data-view="participants" hidden aria-labelledby="participants-title">
+    <div class="section-heading"><span class="section-kicker">OUR PLAYERS</span><h2 id="participants-title">참가자</h2><p>치킨게임에 함께한 참가자를 확인하세요.</p></div>
+    <div class="archive-panel"><span class="archive-panel-icon">👥</span><div><h3>참가자 명단</h3><p>확정된 참가자 정보가 이곳에 표시됩니다.</p></div><span class="archive-panel-badge">명단</span></div>
+    <p class="archive-work-status">현재 작업중...</p>
+  </section>
+  <section class="archive-section page-view" id="hall" data-view="hall" hidden aria-labelledby="hall-title">
+    <div class="section-heading hall-heading"><img class="hall-heading-art" src="assets/img/honor_asset_1.png" alt="" aria-hidden="true"><span class="section-kicker">CHICKEN GAME HALL OF FAME</span><h2 id="hall-title">명예의 전당</h2><p>승리의 순간을 함께한 팀과 주역들을 기억합니다.</p></div>
+
+    <article class="hall-champion" aria-labelledby="hall-champion-name">
+      <div class="hall-ribbon hall-champion-ribbon" id="hall-champion-ribbon"><img src="assets/img/ribbon_banner.png" alt="" /><span>우승팀</span></div>
+      <img class="hall-champion-glow" src="assets/img/honor_trophy_glow.png" alt="" aria-hidden="true" />
+      <img class="hall-champion-trophy" src="assets/img/honor_trophy_cutout.png" alt="치킨 모양 우승 트로피" />
+      <div class="hall-champion-body">
+        <div class="hall-champion-emblem" id="hall-champion-emblem" aria-hidden="true"></div>
+        <div class="hall-champion-title">
+          <img src="assets/img/winner_honor.png" alt="우승팀" />
+          <h3 id="hall-champion-name">우승팀 정보를 불러오는 중...</h3>
+        </div>
+        <dl class="hall-roster hall-roster-current" id="hall-champion-roster"></dl>
+      </div>
+    </article>
+
+    <div class="hall-history-heading"><span>역대 우승팀</span></div>
+    <div class="hall-history-grid" id="hall-history-grid"></div>
+    <p class="hall-data-status" id="hall-data-status" aria-live="polite"></p>
   </section>
   <section class="schedule-section page-view" id="schedule" data-view="home" aria-labelledby="schedule-title">
     <div class="schedule-heading">
@@ -195,22 +231,28 @@
           <img class="application-effect-button" src="assets/img/application_effect_1.png" alt="" aria-hidden="true" />
         </div>
       </div>
-      <div class="application-cta-checker" aria-hidden="true"></div>
     </div>
   </section>
   <section class="rulebook-section page-view" id="rules" data-view="rules" hidden>
   <div class="section-heading">
     <span class="section-kicker">CHICKEN GAME RULEBOOK</span>
-    <h2>제3회 치킨게임 규정집</h2>
+    <h2 id="rulebook-title">치킨게임 규정집</h2>
     <p>대회 참가 전 아래 규정을 반드시 확인해 주세요.</p>
   </div>
 
   <div class="rulebook-container">
+    <div class="rulebook-controls">
+      <label for="rulebook-round">회차 선택</label>
+      <select id="rulebook-round" aria-label="규정집 회차 선택" disabled>
+        <option>규정집 확인 중...</option>
+      </select>
+    </div>
     <div id="rulebook-content">
       <p class="rulebook-loading">규정집을 불러오는 중입니다...</p>
     </div>
   </div>
 </section>
+  <div class="application-cta-checker" aria-hidden="true"></div>
 </main>
 
 <script type="module" src="./app.js"></script>

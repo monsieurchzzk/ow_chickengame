@@ -126,8 +126,11 @@ export function formatApplicationCountdown(now, deadline = new Date("2026-12-16T
 
   const totalHours = remaining / (60 * 60 * 1000);
   if (totalHours >= 30) {
+    const roundedHours = Math.ceil(totalHours);
+    const days = Math.floor(roundedHours / 24);
+    const hours = roundedHours % 24;
     return {
-      text: `신청 마감까지 약 ${Math.ceil(totalHours)}시간 남았습니다.`,
+      text: `신청 마감까지 약 ${days}일 ${hours}시간 남았습니다.`,
       isClosed: false
     };
   }
