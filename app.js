@@ -261,8 +261,7 @@ async function discoverRulebooks() {
   if (rulebooksDiscovered) return;
 
   for (let round = 3; round <= 100; round += 1) {
-    const fileName = `${round}회치킨게임_규정집.md`;
-    const rulesUrl = new URL(`./${encodeURIComponent(fileName)}`, import.meta.url);
+    const rulesUrl = new URL(`./assets/rules/round-${round}.md`, import.meta.url);
     const response = await fetch(rulesUrl);
     if (!response.ok) break;
 
