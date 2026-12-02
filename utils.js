@@ -9,12 +9,13 @@ function inlineMarkdown(value) {
   return escapeHtml(value)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\.{1,2}\/|\/|#)[^)\s]*)\)/g, '<a href="$2">$1</a>');
 }
 
 /** 규정집에 사용하는 기본 Markdown 문법을 HTML로 변환합니다. */
 export function renderMarkdown(markdown) {
-  const lines = markdown.replace(/\r/g, "").split("\n");
+  const lines = markdown.replace(/<!--[\s\S]*?-->/g, "").replace(/\r/g, "").split("\n");
   const output = [];
   let paragraph = [];
   let listType = null;
