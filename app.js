@@ -84,7 +84,7 @@ function updateSchedule() {
 }
 
 function showView(view) {
-  const supportedViews = new Set(["home", "info", "records", "participants", "hall", "rules"]);
+  const supportedViews = new Set(["home", "info", "records", "participants", "hall", "rules", "contact"]);
   const currentView = supportedViews.has(view) ? view : "home";
   pageViews.forEach((section) => {
     section.hidden = !section.dataset.view.split(/\s+/).includes(currentView);

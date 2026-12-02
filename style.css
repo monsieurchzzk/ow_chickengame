@@ -11,6 +11,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   min-width: 320px;
 
@@ -385,6 +388,27 @@ body {
   border-radius: 10px;
 }
 
+/* 문의 페이지 시안 */
+.contact-section {
+  padding: 82px max(7%, calc((100% - 1080px) / 2)) 12px;
+}
+.contact-section .section-heading { margin-bottom: 48px; }
+.contact-section .section-heading h2 { margin: 8px 0 10px; color: #422719; font-size: clamp(32px, 4vw, 44px); }
+.contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 38px; }
+.contact-card { position: relative; min-height: 238px; padding: 36px 44px 26px; border: 2px solid #e7c494; border-radius: 21px; background: rgba(255, 250, 240, .88); box-shadow: 0 12px 28px rgba(74, 46, 24, .1); }
+.contact-icon { display: grid; width: 62px; height: 62px; place-items: center; border-radius: 50%; color: #8e3b1e; background: #f7e5c4; font-size: 22px; font-weight: 900; }
+.contact-badge { position: absolute; top: 38px; right: 40px; min-width: 116px; padding: 7px 16px; border-radius: 30px; color: #8b4b1f; background: #f4e3bf; text-align: center; font-size: 12px; font-weight: 800; }
+.contact-card h3 { margin: 10px 0 13px; color: #422719; font-size: 25px; }
+.contact-card p { margin: 0 0 18px; color: #705d4a; font-size: 16px; }
+.contact-card > a { display: flex; align-items: center; justify-content: space-between; color: #a54824; font-weight: 800; text-decoration: none; }
+.contact-discord .contact-icon { color: #51439c; background: #e7e1fb; }
+.contact-discord .contact-badge { color: #51439c; background: #eeebfa; }
+.contact-discord > a { color: #51439c; }
+.contact-soop .contact-icon { color: #db4933; background: #fae6da; }
+.contact-soop > a { color: #b84728; }
+.contact-chzzk .contact-icon { color: #078a65; background: #def1e9; font-size: 17px; }
+.contact-chzzk > a { color: #078a65; }
+
 
 /* =========================
    메인 영역
@@ -392,7 +416,9 @@ body {
 
 main {
   width: 100%;
-
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
   background-color: transparent;
 }
 
@@ -800,6 +826,12 @@ main {
     display: none;
   }
 
+  .contact-section { padding: 48px 5% 60px; }
+  .contact-section .section-heading { margin-bottom: 32px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 16px; }
+  .contact-card { min-height: 210px; padding: 26px 24px 22px; }
+  .contact-badge { top: 30px; right: 22px; min-width: 100px; }
+
   .hero {
     --hero-title-width: clamp(220px, 65vw, 500px);
     --hero-title-side: clamp(110px, 32.5vw, 250px);
@@ -947,6 +979,7 @@ main {
   background: linear-gradient(180deg, rgba(255,250,240,.72), rgba(245,234,215,.92));
 }
 .archive-section { padding-top: 24px; padding-bottom: 48px; }
+main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 .schedule-heading,
 .archive-section .section-heading { margin: 0 auto 34px; text-align: center; }
 .schedule-heading h1,
@@ -1320,6 +1353,10 @@ main {
   background-size: 20px 10px, 20px 10px;
   background-position: 0 0, 10px 10px;
   background-repeat: repeat-x;
+}
+main > .application-cta-checker {
+  flex: 0 0 20px;
+  margin-top: auto;
 }
 @media (max-width: 600px) {
   .application-cta {
