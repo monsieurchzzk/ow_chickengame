@@ -17,7 +17,7 @@ body {
   font-family: Arial, "Noto Sans KR", sans-serif;
 
   background-color: #f5ead7;
-  background-image: url("assets/img/paper_background_3.png");
+  background-image: url("assets/img/home/paper_background_3.png");
   background-position: center top;
   background-size: 100% auto;
   background-repeat: repeat-y;
@@ -117,6 +117,91 @@ body {
 #rulebook-content td { padding: 10px 13px; border: 1px solid #dfceb5; }
 #rulebook-content th { background: #f0e1c8; white-space: nowrap; }
 #rulebook-content tr:nth-child(even) td { background: #fff6e7; }
+
+/* 참가자 회차별 아카이브 */
+.participant-round-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  max-width: 1180px;
+  margin: 0 auto 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2caa9;
+}
+.participant-round-controls label { color: #705d4a; font-size: 14px; font-weight: 700; }
+.participant-round-controls select {
+  min-width: 220px;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid #d8bc8d;
+  border-radius: 8px;
+  color: #5c2d1b;
+  background: #fffaf0;
+  font: inherit;
+  font-weight: 700;
+}
+.participant-round-content { max-width: 1180px; margin: 0 auto; }
+.participant-round-panel { margin: 0 0 26px; padding: 20px; border: 1px solid #e2bd8c; border-radius: 22px; background: rgba(255, 250, 239, .48); }
+.participant-round-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.participant-ribbon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 35px 8px 22px;
+  color: #fff8e8;
+  background: linear-gradient(110deg, #671514 0%, #a5261b 88%, #e5a316 89%);
+  clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+  font-size: 21px;
+  font-weight: 900;
+}
+.participant-live-legend { display: flex; align-items: center; gap: 7px; color: #69584a; font-size: 13px; font-weight: 700; }
+.participant-live-legend i { width: 11px; height: 11px; border-radius: 50%; background: #d7251c; }
+.participant-live-legend i.is-off { margin-left: 9px; background: #aaa29a; }
+.participant-subheading { margin: 20px 0 12px; font-size: 23px; }
+.participant-empty-state {
+  display: grid;
+  min-height: 160px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  border: 1px dashed #d9b98e;
+  border-radius: 16px;
+  color: #80694f;
+  background: rgba(255, 247, 231, .55);
+  text-align: center;
+}
+.participant-empty-state p { margin: 0; }
+.participant-empty-icon { font-size: 32px; }
+.participant-data-status { margin: 36px 0; color: #705d4a; text-align: center; }
+.participant-data-status.is-error { color: #a12e20; }
+.participant-team-list { display: grid; gap: 22px; }
+.participant-team { padding: 14px; border: 1px solid #e6c69b; border-radius: 18px; background: rgba(255, 248, 234, .62); }
+.participant-team-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 0 4px 10px; border-bottom: 1px solid #e9d3b2; }
+.participant-team-heading h4 { margin: 0; color: #642919; font-size: 21px; }
+.participant-roster-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.participant-card { display: flex; align-items: center; min-width: 0; min-height: 116px; gap: 12px; padding: 10px; border: 1px solid #e5c69d; border-radius: 15px; background: linear-gradient(145deg, #fffaf0, #f8e9d2); box-shadow: 0 3px 7px rgba(88, 52, 25, .1); }
+.participant-avatar { flex: 0 0 76px; width: 76px; height: 92px; border-radius: 12px; object-fit: cover; background: #e9d7bd; }
+.participant-avatar.is-missing { display: grid; place-items: center; color: #8e6a48; font-size: 28px; font-weight: 900; }
+.participant-card-details { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; }
+.participant-card-details h5 { max-width: 100%; margin: 0; overflow: hidden; color: #422719; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.participant-position { display: inline-flex; padding: 2px 8px; border-radius: 99px; color: #77401e; background: #f0dfbd; font-size: 12px; font-weight: 800; }
+.participant-position.is-coach { color: #76560b; background: #f8e8a9; }
+.participant-channel { min-height: 23px; margin-top: 4px; font-size: 12px; font-weight: 800; }
+.participant-channel a { color: #8e2119; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.participant-non-streamer { color: #796d5f; }
+@media (max-width: 640px) {
+  .participant-round-controls { justify-content: space-between; }
+  .participant-round-controls select { min-width: 0; max-width: 68%; }
+  .participant-round-panel { padding: 14px; border-radius: 16px; }
+  .participant-round-heading { align-items: flex-start; flex-direction: column; }
+  .participant-ribbon { min-height: 42px; font-size: 18px; }
+  .participant-subheading { font-size: 20px; }
+  .participant-team { padding: 10px; }
+  .participant-roster-grid { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+  .participant-card { min-height: 100px; gap: 9px; padding: 8px; }
+  .participant-avatar { flex-basis: 64px; width: 64px; height: 78px; }
+  .participant-card-details h5 { font-size: 15px; }
+}
 /* =========================
    상단 네비게이션
 ========================= */
@@ -131,7 +216,7 @@ body {
   padding: 0 7%;
 
   /* 빨간 헤더 이미지 */
-  background-image: url("assets/img/header_background.png");
+  background-image: url("assets/img/home/header_background.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 360px;
@@ -335,7 +420,7 @@ main {
 
   overflow: hidden;
 
-  background-image: url("assets/img/paper_background_3.png");
+  background-image: url("assets/img/home/paper_background_3.png");
   background-position: center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -893,7 +978,7 @@ main {
   width: min(100%, 1400px);
   min-height: clamp(210px, 17vw, 260px);
   margin: 0 auto 42px;
-  background: url("assets/img/honor_panel_background.png") center / 100% 100% no-repeat;
+  background: url("assets/img/honor_hall/honor_panel_background.png") center / 100% 100% no-repeat;
   background-origin: border-box;
 }
 .hall-champion-glow { position: absolute; z-index: 1; top: auto; bottom: -55px; left: -5%; width: 29%; height: auto; transform: none; mix-blend-mode: screen; opacity: .88; pointer-events: none; }
@@ -944,7 +1029,7 @@ main {
 .hall-history-name { --hall-history-title-size: clamp(17px, 1.8vw, 22px); position: relative; width: auto; min-width: 0; flex: 1 1 auto; display: flex; align-items: center; justify-content: center; }
 .hall-history-name h3 { display: flex; align-items: center; justify-content: center; gap: 1px; margin: 0; color: #5c2d1b; font-size: var(--hall-history-title-size); font-weight: 900; text-align: center; white-space: nowrap; }
 .hall-history-name h3::before,
-.hall-history-name h3::after { content: ""; flex: 0 0 2.6em; width: 2.6em; height: 3.8em; background: url("assets/img/olive_wreath_clean.png") center / contain no-repeat; }
+.hall-history-name h3::after { content: ""; flex: 0 0 2.6em; width: 2.6em; height: 3.8em; background: url("assets/img/honor_hall/olive_wreath_clean.png") center / contain no-repeat; }
 .hall-history-name h3::after { transform: scaleX(-1); }
 .hall-history-card .hall-roster dt { color: #9d4e20; }
 .hall-history-card .hall-roster dd { color: #352318; }
@@ -1115,7 +1200,7 @@ main {
   background-color: #f8ead2;
   background-image:
     linear-gradient(rgba(255, 250, 240, .36), rgba(255, 250, 240, .36)),
-    url("assets/img/application_paper_background.png");
+    url("assets/img/home/application_paper_background.png");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

@@ -15,7 +15,7 @@
 <header class="top-nav">
   <a href="#home" class="logo" data-view-link="home">
     <img
-      src="assets/img/logo.png"
+      src="assets/img/home/logo.png"
       alt="치킨게임 로고"
       class="logo-icon"
     />
@@ -45,7 +45,7 @@
 
     <div class="hero-character">
       <img
-        src="assets/img/logo_banner_2.png"
+        src="assets/img/home/logo_banner_2.png"
         alt="치킨게임 마스코트"
       />
     </div>
@@ -53,28 +53,28 @@
     <div class="hero-title">
       <img
         class="hero-title-image"
-        src="assets/img/title.png"
+        src="assets/img/home/title.png"
         alt="오버워치 스트리머 토너먼트 치킨게임 기록실"
       />
     </div>
 
     <div class="hero-message">
       <img
-        src="assets/img/hand_style_text.png"
+        src="assets/img/home/hand_style_text.png"
         alt="치킨으로 증명하는 스트리머 옵치 대회"
       />
     </div>
 
     <section class="quick-menu">
       <div class="quick-menu-characters" aria-hidden="true">
-        <img src="assets/img/hero_chicken_1.png" alt="" class="quick-menu-character quick-menu-character-left" />
-        <img src="assets/img/hero_chicken_2.png" alt="" class="quick-menu-character quick-menu-character-right" />
+        <img src="assets/img/home/hero_chicken_1.png" alt="" class="quick-menu-character quick-menu-character-left" />
+        <img src="assets/img/home/hero_chicken_2.png" alt="" class="quick-menu-character quick-menu-character-right" />
       </div>
 
       <div class="quick-menu-cards">
         <a href="#info" class="quick-card" data-view-link="info">
           <img
-            src="assets/img/banner_button_v2.png"
+            src="assets/img/home/banner_button_v2.png"
             alt=""
             class="quick-card-bg"
           />
@@ -88,7 +88,7 @@
 
         <a href="#records" class="quick-card" data-view-link="records">
           <img
-            src="assets/img/banner_button_v2.png"
+            src="assets/img/home/banner_button_v2.png"
             alt=""
             class="quick-card-bg"
           />
@@ -102,7 +102,7 @@
 
         <a href="#hall" class="quick-card" data-view-link="hall">
           <img
-            src="assets/img/banner_button_v2.png"
+            src="assets/img/home/banner_button_v2.png"
             alt=""
             class="quick-card-bg"
           />
@@ -116,7 +116,7 @@
 
         <a href="#participants" class="quick-card" data-view-link="participants">
           <img
-            src="assets/img/banner_button_v2.png"
+            src="assets/img/home/banner_button_v2.png"
             alt=""
             class="quick-card-bg"
           />
@@ -142,21 +142,24 @@
     <p class="archive-work-status">현재 작업중...</p>
   </section>
   <section class="archive-section page-view" id="participants" data-view="participants" hidden aria-labelledby="participants-title">
-    <div class="section-heading"><span class="section-kicker">OUR PLAYERS</span><h2 id="participants-title">참가자</h2><p>치킨게임에 함께한 참가자를 확인하세요.</p></div>
-    <div class="archive-panel"><span class="archive-panel-icon">👥</span><div><h3>참가자 명단</h3><p>확정된 참가자 정보가 이곳에 표시됩니다.</p></div><span class="archive-panel-badge">명단</span></div>
-    <p class="archive-work-status">현재 작업중...</p>
+    <div class="section-heading"><span class="section-kicker">CHICKEN GAME PARTICIPANTS</span><h2 id="participants-title">참가자</h2><p>회차별 참가 팀과 선수 정보를 확인하고 방송 채널로 이동할 수 있습니다.</p></div>
+    <div class="participant-round-controls">
+      <label for="participant-round-select">회차 선택</label>
+      <select id="participant-round-select" aria-label="참가자 회차 선택"></select>
+    </div>
+    <div class="participant-round-content" id="participant-round-content" aria-live="polite"></div>
   </section>
   <section class="archive-section page-view" id="hall" data-view="hall" hidden aria-labelledby="hall-title">
-    <div class="section-heading hall-heading"><img class="hall-heading-art" src="assets/img/honor_asset_1.png" alt="" aria-hidden="true"><span class="section-kicker">CHICKEN GAME HALL OF FAME</span><h2 id="hall-title">명예의 전당</h2><p>승리의 순간을 함께한 팀과 주역들을 기억합니다.</p></div>
+    <div class="section-heading hall-heading"><img class="hall-heading-art" src="assets/img/honor_hall/honor_asset_1.png" alt="" aria-hidden="true"><span class="section-kicker">CHICKEN GAME HALL OF FAME</span><h2 id="hall-title">명예의 전당</h2><p>승리의 순간을 함께한 팀과 주역들을 기억합니다.</p></div>
 
     <article class="hall-champion" aria-labelledby="hall-champion-name">
-      <div class="hall-ribbon hall-champion-ribbon" id="hall-champion-ribbon"><img src="assets/img/ribbon_banner.png" alt="" /><span>우승팀</span></div>
-      <img class="hall-champion-glow" src="assets/img/honor_trophy_glow.png" alt="" aria-hidden="true" />
-      <img class="hall-champion-trophy" src="assets/img/honor_trophy_cutout.png" alt="치킨 모양 우승 트로피" />
+      <div class="hall-ribbon hall-champion-ribbon" id="hall-champion-ribbon"><img src="assets/img/honor_hall/ribbon_banner.png" alt="" /><span>우승팀</span></div>
+      <img class="hall-champion-glow" src="assets/img/honor_hall/honor_trophy_glow.png" alt="" aria-hidden="true" />
+      <img class="hall-champion-trophy" src="assets/img/honor_hall/honor_trophy_cutout.png" alt="치킨 모양 우승 트로피" />
       <div class="hall-champion-body">
         <div class="hall-champion-emblem" id="hall-champion-emblem" aria-hidden="true"></div>
         <div class="hall-champion-title">
-          <img src="assets/img/winner_honor.png" alt="우승팀" />
+          <img src="assets/img/honor_hall/winner_honor.png" alt="우승팀" />
           <h3 id="hall-champion-name">우승팀 정보를 불러오는 중...</h3>
         </div>
         <dl class="hall-roster hall-roster-current" id="hall-champion-roster"></dl>
@@ -203,12 +206,12 @@
     </div>
     <p class="schedule-footnote">※ 대회 일정은 운영 상황에 따라 변경될 수 있습니다.</p>
     <div class="application-cta" aria-label="치킨게임 참가 신청">
-      <img class="application-cta-mascot" src="assets/img/logo_application_rev_2.png" alt="선글라스를 쓴 치킨 마스코트" />
+      <img class="application-cta-mascot" src="assets/img/home/logo_application_rev_2.png" alt="선글라스를 쓴 치킨 마스코트" />
       <div class="application-cta-content">
         <div class="application-cta-heading">
-          <img class="application-effect-heading application-effect-heading-left" src="assets/img/application_effect_2.png" alt="" aria-hidden="true" />
+          <img class="application-effect-heading application-effect-heading-left" src="assets/img/home/application_effect_2.png" alt="" aria-hidden="true" />
           <p class="application-cta-message">2026년 마지막 치킨의 주인공을 기다립니다. <br> <strong>지금 바로 지원하세요!</strong></p>
-          <img class="application-effect-heading application-effect-heading-right" src="assets/img/application_effect_2.png" alt="" aria-hidden="true" />
+          <img class="application-effect-heading application-effect-heading-right" src="assets/img/home/application_effect_2.png" alt="" aria-hidden="true" />
         </div>
         <div class="application-button-wrap">
           <a
@@ -217,7 +220,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >
-            <img class="application-button-art" src="assets/img/application_button.png" alt="" />
+            <img class="application-button-art" src="assets/img/home/application_button.png" alt="" />
             <span class="application-button-content">
               <svg class="application-button-icon" viewBox="0 0 36 36" aria-hidden="true">
                 <path d="M8 4.5h14l6 6v6M22 5v7h7M8 4.5v27h12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
@@ -228,7 +231,7 @@
               <span class="application-button-arrow" aria-hidden="true">↗</span>
             </span>
           </a>
-          <img class="application-effect-button" src="assets/img/application_effect_1.png" alt="" aria-hidden="true" />
+          <img class="application-effect-button" src="assets/img/home/application_effect_1.png" alt="" aria-hidden="true" />
         </div>
       </div>
     </div>

@@ -13,12 +13,24 @@ const hallChampionEmblem = document.getElementById("hall-champion-emblem");
 const hallChampionRoster = document.getElementById("hall-champion-roster");
 const hallHistoryGrid = document.getElementById("hall-history-grid");
 const hallDataStatus = document.getElementById("hall-data-status");
+const participantRoundSelect = document.getElementById("participant-round-select");
+const participantRoundContent = document.getElementById("participant-round-content");
 const viewLinks = document.querySelectorAll("[data-view-link]");
 const pageViews = document.querySelectorAll("[data-view]");
 const rulebooks = new Map();
 let latestRulebookRound = 0;
 let rulebooksDiscovered = false;
 let hallOfFameLoaded = false;
+let participantDataLoaded = false;
+let participantTeams = [];
+let participantLoadPromise = null;
+
+// 참가자 시트 연결 전 화면 구조용 회차 목록. 명단 데이터는 추후 시트 연결 시 교체합니다.
+const participantRounds = [
+  { round: 3, title: "제3회 치킨게임", current: true },
+  { round: 2, title: "제2회 치킨게임", current: false },
+  { round: 1, title: "제1회 치킨게임", current: false }
+];
 
 // TEST ONLY
 // const TEST_NOW = new Date("2026-12-14T20:00:00+09:00");
@@ -86,6 +98,211 @@ function showView(view) {
   if (currentView === "rules") loadRulebook();
   if (currentView === "hall") loadHallOfFame();
   window.scrollTo(0, 0);
+}
+
+function renderParticipantRound(roundNumber) {
+  const selected = participantRounds.find((round) => round.round === roundNumber) || participantRounds[0];
+  participantRoundSelect.value = String(selected.round);
+  if (selected.current) {
+    const panel = document.createElement("section");
+    panel.className = "participant-round-panel";
+    panel.innerHTML = `<div class="participant-round-heading"><div class="participant-ribbon"></div><span class="participant-live-legend"><i></i>방송중 <i class="is-off"></i>방송 OFF</span></div><h3 class="participant-subheading">현재 회차 참가자</h3><div class="participant-empty-state"><span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p></div>`;
+    panel.querySelector(".participant-ribbon").textContent = selected.title;
+    participantRoundContent.replaceChildren(panel);
+    return;
+  }
+
+  if (!participantDataLoaded) {
+    participantRoundContent.innerHTML = '<p class="participant-data-status">참가자 정보를 불러오는 중입니다...</p>';
+    loadParticipantData().then(() => renderParticipantRound(Number(participantRoundSelect.value))).catch((error) => {
+      participantRoundContent.innerHTML = '<p class="participant-data-status is-error">참가자 정보를 불러오지 못했습니다. 공개 스프레드시트 설정을 확인해 주세요.</p>';
+      console.error(error);
+    });
+    return;
+  }
+
+  const teams = participantTeams.filter((team) => team.round === selected.round);
+  if (!teams.length) {
+    participantRoundContent.innerHTML = '<p class="participant-data-status">이 회차에 등록된 팀 정보가 없습니다.</p>';
+    return;
+  }
+  const roundPanel = document.createElement("section");
+  roundPanel.className = "participant-round-panel";
+  const heading = document.createElement("div");
+  heading.className = "participant-round-heading";
+  const ribbon = document.createElement("div");
+  ribbon.className = "participant-ribbon";
+  ribbon.textContent = selected.title;
+  heading.append(ribbon);
+  const title = document.createElement("h3");
+  title.className = "participant-subheading";
+  title.textContent = `${selected.title} 참가자`;
+  const teamList = document.createElement("div");
+  teamList.className = "participant-team-list";
+  teamList.append(...teams.map(renderParticipantTeam));
+  roundPanel.append(heading, title, teamList);
+  participantRoundContent.replaceChildren(roundPanel);
+}
+
+function parseParticipantTable(table) {
+  let headers = table.cols.map((column) => (column.label || "").trim());
+  const rows = table.rows.map((row) => (row.c || []).map((cell) => String(cell?.f ?? cell?.v ?? "").trim()));
+  if (table.parsedNumHeaders === 0 || !headers.some(Boolean)) headers = rows.shift() || [];
+  const required = ["회차", "선수명", "팀명", "포지션", "방송국 주소", "방송국 URL"];
+  const missing = required.filter((header) => !headers.includes(header));
+  if (missing.length) throw new Error(`참가자 시트에 필요한 열이 없습니다: ${missing.join(", ")}`);
+  const value = (row, key) => row[headers.indexOf(key)] || "";
+  let activeRound = 0;
+  const grouped = new Map();
+  rows.forEach((row) => {
+    const roundValue = value(row, "회차");
+    if (roundValue) activeRound = Number((roundValue.match(/\d+/) || [])[0]);
+    const teamName = value(row, "팀명");
+    const playerName = value(row, "선수명");
+    if (!activeRound || !teamName || !playerName) return;
+    const key = `${activeRound}:${teamName}`;
+    if (!grouped.has(key)) grouped.set(key, { round: activeRound, name: teamName, players: [] });
+    grouped.get(key).players.push({
+      name: playerName,
+      position: value(row, "포지션"),
+      channelName: value(row, "방송국 주소"),
+      channelUrl: value(row, "방송국 URL")
+    });
+  });
+  return [...grouped.values()].sort((a, b) => b.round - a.round);
+}
+
+function fetchParticipantTable() {
+  return new Promise((resolve, reject) => {
+    const callbackName = `participantSheet_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement("script");
+    const timeout = window.setTimeout(() => finish(new Error("참가자 시트 응답 시간이 초과되었습니다.")), 15000);
+    function finish(error, response) {
+      window.clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+      if (error) reject(error);
+      else if (response?.status !== "ok") reject(new Error(response?.errors?.[0]?.detailed_message || "참가자 시트를 읽지 못했습니다."));
+      else resolve(response.table);
+    }
+    window[callbackName] = (response) => finish(null, response);
+    script.onerror = () => finish(new Error("공개 참가자 스프레드시트를 불러오지 못했습니다."));
+    const url = new URL("https://docs.google.com/spreadsheets/d/1kbc5i49Y-tj1-1cL_cwMF7-9PMnGCzVnVS78P4X_Qww/gviz/tq");
+    url.searchParams.set("gid", "0");
+    url.searchParams.set("tqx", `out:json;responseHandler:${callbackName}`);
+    script.src = url.href;
+    document.head.append(script);
+  });
+}
+
+function loadParticipantData() {
+  if (!participantLoadPromise) {
+    participantLoadPromise = fetchParticipantTable().then((table) => {
+      participantTeams = parseParticipantTable(table);
+      participantDataLoaded = true;
+    }).catch((error) => {
+      participantLoadPromise = null;
+      throw error;
+    });
+  }
+  return participantLoadPromise;
+}
+
+function renderParticipantTeam(team) {
+  const section = document.createElement("section");
+  section.className = "participant-team";
+  const heading = document.createElement("div");
+  heading.className = "participant-team-heading";
+  const name = document.createElement("h4");
+  name.textContent = team.name;
+  heading.append(name);
+  const roster = document.createElement("div");
+  roster.className = "participant-roster-grid";
+  roster.append(...team.players.map(renderParticipantCard));
+  section.append(heading, roster);
+  return section;
+}
+
+function renderParticipantCard(player) {
+  const card = document.createElement("article");
+  card.className = "participant-card";
+  const image = document.createElement("img");
+  image.className = "participant-avatar";
+  image.alt = `${player.name} 이미지`;
+  const imagePaths = [
+    ...["png", "jpg", "jpeg", "webp"].map((extension) => `assets/members/${encodeURIComponent(player.name)}.${extension}`),
+    "assets/img/home/(deprecated)logo_banner.png"
+  ];
+  let imageIndex = 0;
+  const tryNextImage = () => {
+    if (imageIndex >= imagePaths.length) {
+      const fallback = document.createElement("span");
+      fallback.className = "participant-avatar is-missing";
+      fallback.setAttribute("aria-label", `${player.name} 이미지 없음`);
+      fallback.textContent = player.name.slice(0, 1);
+      image.replaceWith(fallback);
+      return;
+    }
+    if (imageIndex === imagePaths.length - 1) image.alt = player.name;
+    image.src = imagePaths[imageIndex++];
+  };
+  image.addEventListener("error", tryNextImage);
+  tryNextImage();
+  const details = document.createElement("div");
+  details.className = "participant-card-details";
+  const name = document.createElement("h5");
+  name.textContent = player.name;
+  const position = document.createElement("span");
+  position.className = `participant-position${player.position === "감독" ? " is-coach" : ""}`;
+  position.textContent = player.position;
+  const channel = document.createElement("div");
+  channel.className = "participant-channel";
+  if (!player.channelName) {
+    const label = document.createElement("span");
+    label.className = "participant-non-streamer";
+    label.textContent = "비방송인";
+    channel.append(label);
+  } else if (player.channelUrl) {
+    let channelUrl;
+    try {
+      channelUrl = new URL(player.channelUrl);
+    } catch {
+      channelUrl = null;
+    }
+    if (!channelUrl || !["http:", "https:"].includes(channelUrl.protocol)) {
+      const label = document.createElement("span");
+      label.textContent = "방송 링크 없음";
+      channel.append(label);
+      details.append(name, position, channel);
+      card.append(image, details);
+      return card;
+    }
+    const link = document.createElement("a");
+    link.href = channelUrl.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "방송 채널 ↗";
+    link.setAttribute("aria-label", `${player.name} 방송 채널 새 창에서 열기`);
+    channel.append(link);
+  } else {
+    const label = document.createElement("span");
+    label.textContent = "방송 링크 없음";
+    channel.append(label);
+  }
+  details.append(name, position, channel);
+  card.append(image, details);
+  return card;
+}
+
+function initializeParticipantRounds() {
+  participantRoundSelect.replaceChildren(...participantRounds.map(({ round, title }) => {
+    const option = document.createElement("option");
+    option.value = String(round);
+    option.textContent = title;
+    return option;
+  }));
+  participantRoundSelect.addEventListener("change", () => renderParticipantRound(Number(participantRoundSelect.value)));
+  renderParticipantRound(participantRounds[0].round);
 }
 
 function makeTeamRecords(table) {
@@ -177,7 +394,7 @@ function setTeamEmblem(container, team) {
       container.style.aspectRatio = `${frame.naturalWidth} / ${frame.naturalHeight}`;
     }
   }, { once: true });
-  frame.src = "assets/img/honor_team_logo_panel.png";
+  frame.src = "assets/img/honor_hall/honor_team_logo_panel.png";
 
   const logo = document.createElement("img");
   logo.className = "hall-team-logo";
@@ -199,7 +416,7 @@ function makeRoundRibbon(className, round) {
   ribbon.className = `hall-ribbon ${className}`;
   ribbon.setAttribute("aria-label", `제${round}회 치킨게임`);
   const image = document.createElement("img");
-  image.src = "assets/img/ribbon_banner.png";
+  image.src = "assets/img/honor_hall/ribbon_banner.png";
   image.alt = "";
   const label = document.createElement("span");
   label.append(`제 ${round}회`, document.createElement("br"), "치킨게임");
@@ -325,5 +542,6 @@ viewLinks.forEach((link) => link.addEventListener("click", (event) => {
 window.addEventListener("popstate", () => showView(location.hash.slice(1)));
 
 updateSchedule();
+initializeParticipantRounds();
 window.setInterval(updateSchedule, 60 * 1000);
 showView(location.hash.slice(1));
