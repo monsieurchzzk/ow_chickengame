@@ -129,8 +129,145 @@
     </section>
   </section>
   <section class="archive-section page-view" id="info" data-view="info" hidden aria-labelledby="info-title">
-    <div class="section-heading"><span class="section-kicker">TOURNAMENT GUIDE</span><h2 id="info-title">대회 정보</h2><p>치킨게임 대회의 진행 방식과 주요 정보를 확인하세요.</p></div>
-    <div class="archive-panel"><span class="archive-panel-icon">🎮</span><div><h3>제3회 치킨게임</h3><p>오버워치 스트리머 토너먼트의 대회 안내가 이곳에 정리됩니다.</p></div><span class="archive-panel-badge">2026</span></div>
+    <div class="section-heading"><span class="section-kicker">TOURNAMENT GUIDE</span><h2 id="info-title">대회 정보</h2><p>제3회 치킨게임의 주요 안내를 한눈에 확인하세요.</p></div>
+    <div class="info-accordion" aria-label="대회 정보">
+      <details class="info-accordion-item" open>
+        <summary>
+          <span class="info-item-number">01</span>
+          <span class="info-item-icon" aria-hidden="true">🗺️</span>
+          <span class="info-item-title"><strong>맵풀</strong><small>MAP POOL</small></span>
+          <span class="info-item-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="info-item-content info-map-content">
+          <div class="info-map-feature">
+            <span class="info-content-kicker">MAP POOL · 2026</span>
+          </div>
+          <img class="info-map-image" src="assets/img/info/map_pool.png" alt="제3회 윙봉 치킨게임 맵풀 안내 이미지. 쟁탈, 호위, 혼합, 밀기, 플래시포인트 전장 후보를 보여줍니다." />
+        </div>
+      </details>
+
+      <details class="info-accordion-item">
+        <summary>
+          <span class="info-item-number">02</span>
+          <span class="info-item-icon" aria-hidden="true">🏆</span>
+          <span class="info-item-title"><strong>대진 규칙</strong><small>TOURNAMENT FORMAT</small></span>
+          <span class="info-item-badge">경기 방식</span>
+          <span class="info-item-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="info-item-content info-bracket-content">
+          <div class="info-bracket-board" role="group" aria-label="4팀 더블 엘리미네이션 대진">
+            <section class="info-bracket-round">
+              <h3>R1 예선</h3>
+              <article class="info-bracket-match">
+                <h4>Match 1</h4>
+                <div class="info-bracket-slot">Team A</div>
+                <div class="info-bracket-slot">Team B</div>
+              </article>
+              <article class="info-bracket-match">
+                <h4>Match 2</h4>
+                <div class="info-bracket-slot">Team C</div>
+                <div class="info-bracket-slot">Team D</div>
+              </article>
+            </section>
+            <section class="info-bracket-round">
+              <h3>R2 승자조 / 패자조</h3>
+              <article class="info-bracket-match">
+                <h4>승자조</h4>
+                <div class="info-bracket-slot">Match 1 승자</div>
+                <div class="info-bracket-slot">Match 2 승자</div>
+              </article>
+              <article class="info-bracket-match info-bracket-match-lower">
+                <h4>패자조</h4>
+                <div class="info-bracket-slot">Match 1 패자</div>
+                <div class="info-bracket-slot">Match 2 패자</div>
+              </article>
+            </section>
+            <section class="info-bracket-round">
+              <h3>R3 패자조 결승</h3>
+              <article class="info-bracket-match info-bracket-match-final">
+                <h4>패자 결승</h4>
+                <div class="info-bracket-slot">R2 승자조 패자</div>
+                <div class="info-bracket-slot">R2 패자조 승자</div>
+              </article>
+            </section>
+            <section class="info-bracket-round">
+              <h3>R4 결승</h3>
+              <article class="info-bracket-match info-bracket-match-final">
+                <h4>최종 결승</h4>
+                <div class="info-bracket-slot">R2 승자조 승자</div>
+                <div class="info-bracket-slot">R3 패자 결승 승자</div>
+              </article>
+            </section>
+          </div>
+          <div class="info-bracket-notes">
+            <p><strong>더블 엘리미네이션</strong><span>두 번 패배하면 대회에서 탈락합니다.</span></p>
+            <p><strong>DAY 1 · 12월 30일</strong><span>3판 2선승제 (BO3)</span></p>
+            <p><strong>DAY 2 · 12월 31일</strong><span>5판 3선승제 (BO5)</span></p>
+          </div>
+        </div>
+      </details>
+
+      <details class="info-accordion-item">
+        <summary>
+          <span class="info-item-number">03</span>
+          <span class="info-item-icon" aria-hidden="true">🎁</span>
+          <span class="info-item-title"><strong>상품</strong><small>PRIZES</small></span>
+          <span class="info-item-badge info-item-badge-muted">추후 확정</span>
+          <span class="info-item-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="info-item-content info-prizes-content">
+          <div class="info-prizes">
+            <p class="info-prizes-intro">아래 두 가지 메뉴 중 하나를 상품으로 드릴 예정입니다.</p>
+            <div class="info-prize-options">
+              <article class="info-prize-option">
+                <img src="assets/img/info/60계.png" alt="60계 치킨" />
+                <strong>간지윙봉</strong>
+              </article>
+              <article class="info-prize-option">
+                <img src="assets/img/info/교촌-투명.png" alt="교촌치킨" />
+                <strong>허니콤보</strong>
+              </article>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="info-accordion-item">
+        <summary>
+          <span class="info-item-number">04</span>
+          <span class="info-item-icon" aria-hidden="true">🎉</span>
+          <span class="info-item-title"><strong>시청자 이벤트</strong><small>VIEWER EVENTS</small></span>
+          <span class="info-item-badge info-item-badge-muted">추후 확정</span>
+          <span class="info-item-toggle" aria-hidden="true"></span>
+        </summary>
+        <div class="info-item-content info-prizes-content">
+          <div class="info-prizes">
+            <div class="info-viewer-event-reward">
+              <img class="info-viewer-event-burger" src="assets/img/info/hamburger.webp" alt="맘스터치 햄버거" />
+              <div class="info-viewer-event-reward-copy">
+                <span>EVENT GIFT</span>
+                <h3>맘스터치 햄버거 제공</h3>
+                <p>승자 팀 예측 이벤트 경품으로 드립니다.</p>
+              </div>
+              <div class="info-viewer-event-brand">
+                <img src="assets/img/info/MOMSTOUCH.svg" alt="맘스터치" />
+              </div>
+            </div>
+            <p class="info-prizes-intro">예선과 본선의 승자 팀을 예측하고 이벤트에 참여해 보세요.</p>
+            <div class="info-prize-options">
+              <article class="info-prize-option info-viewer-event-stage">
+                <span aria-hidden="true">⚔️</span>
+                <strong>예선 승자 팀 예측</strong>
+              </article>
+              <article class="info-prize-option info-viewer-event-stage">
+                <span aria-hidden="true">🏆</span>
+                <strong>본선 승자 팀 예측</strong>
+              </article>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
     <p class="archive-work-status">현재 작업중...</p>
   </section>
   <section class="archive-section page-view" id="records" data-view="records" hidden aria-labelledby="records-title">
