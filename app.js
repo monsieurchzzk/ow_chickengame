@@ -31,6 +31,14 @@ const participantRounds = [
   { round: 2, title: "제2회 치킨게임", current: false },
   { round: 1, title: "제1회 치킨게임", current: false }
 ];
+const currentRoundParticipants = [
+  {
+    name: "투유",
+    position: "감독",
+    channelName: "투유toyou 채널 - CHZZK",
+    channelUrl: "https://chzzk.naver.com/ccb95b80ee7be27f845e4f86fd9e159f"
+  }
+];
 
 // TEST ONLY
 // const TEST_NOW = new Date("2026-12-14T20:00:00+09:00");
@@ -106,8 +114,19 @@ function renderParticipantRound(roundNumber) {
   if (selected.current) {
     const panel = document.createElement("section");
     panel.className = "participant-round-panel";
-    panel.innerHTML = `<div class="participant-round-heading"><div class="participant-ribbon"></div><span class="participant-live-legend"><i></i>방송중 <i class="is-off"></i>방송 OFF</span></div><h3 class="participant-subheading">현재 회차 참가자</h3><div class="participant-empty-state"><span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p></div>`;
+    panel.innerHTML = `<div class="participant-round-heading"><div class="participant-ribbon"></div><!-- <span class="participant-live-legend"><i></i>방송중 <i class="is-off"></i>방송 OFF</span> --></div><h3 class="participant-subheading">현재 회차 참가자</h3>`;
     panel.querySelector(".participant-ribbon").textContent = selected.title;
+    const confirmedNote = document.createElement("p");
+    confirmedNote.className = "participant-confirmed-note";
+    confirmedNote.textContent = "아래 참가자는 현재까지 확정 인원입니다.";
+    const roster = document.createElement("div");
+    roster.className = "participant-roster-grid";
+    roster.append(...currentRoundParticipants.map(renderParticipantCard));
+    const emptyState = document.createElement("div");
+    emptyState.className = "participant-empty-state";
+    emptyState.innerHTML = '<span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p>';
+    roster.append(emptyState);
+    panel.append(confirmedNote, roster);
     participantRoundContent.replaceChildren(panel);
     return;
   }
