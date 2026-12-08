@@ -101,8 +101,8 @@ function seoulTimestamp(month, day, hour = 0, minute = 0, second = 0) {
 export function getScheduleProgress(now = new Date()) {
   const stages = [
     { id: "application", start: seoulTimestamp(11, 4), end: seoulTimestamp(12, 15, 23, 59, 59) + 1000 },
-    { id: "roster", start: seoulTimestamp(12, 15, 23, 59, 59) + 1000, end: seoulTimestamp(12, 20, 20) },
-    { id: "draft", start: seoulTimestamp(12, 20, 20), end: seoulTimestamp(12, 21) },
+    { id: "roster", start: seoulTimestamp(12, 15, 23, 59, 59) + 1000, end: seoulTimestamp(12, 21, 18) },
+    { id: "draft", start: seoulTimestamp(12, 21, 18), end: seoulTimestamp(12, 22) },
     { id: "practice", start: seoulTimestamp(12, 21), end: seoulTimestamp(12, 30, 18) },
     { id: "tournament", start: seoulTimestamp(12, 30, 18), end: seoulTimestamp(12, 31, 17) }
   ];

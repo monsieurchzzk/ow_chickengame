@@ -186,8 +186,8 @@ body {
 .participant-team { padding: 14px; border: 1px solid #e6c69b; border-radius: 18px; background: rgba(255, 248, 234, .62); }
 .participant-team-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 0 4px 10px; border-bottom: 1px solid #e9d3b2; }
 .participant-team-heading h4 { margin: 0; color: #642919; font-size: 21px; }
-.participant-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; }
-.participant-empty-state { grid-column: span 2; }
+.participant-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.participant-roster-grid > .participant-empty-state.is-full-row { grid-column: 1 / -1; }
 .participant-card { display: flex; align-items: center; min-width: 0; max-width: 280px; min-height: 116px; gap: 12px; padding: 10px; border: 1px solid #e5c69d; border-radius: 15px; background: linear-gradient(145deg, #fffaf0, #f8e9d2); box-shadow: 0 3px 7px rgba(88, 52, 25, .1); }
 .participant-avatar { flex: 0 0 76px; width: 76px; height: 92px; border-radius: 12px; object-fit: cover; background: #e9d7bd; }
 .participant-avatar.is-missing { display: grid; place-items: center; color: #8e6a48; font-size: 28px; font-weight: 900; }
@@ -207,7 +207,7 @@ body {
   .participant-subheading { font-size: 20px; }
   .participant-team { padding: 10px; }
   .participant-roster-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
-  .participant-empty-state { grid-column: auto; min-height: 100px; }
+  .participant-empty-state { min-height: 100px; }
   .participant-card { min-height: 100px; gap: 9px; padding: 8px; }
   .participant-avatar { flex-basis: 64px; width: 64px; height: 78px; }
   .participant-card-details h5 { font-size: 15px; }
@@ -1117,6 +1117,7 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 .schedule-item h2 { margin: 0 0 5px; color: #4b3020; font-size: 19px; }
 .schedule-item p { margin: 0; color: #705d4a; line-height: 1.65; }
 .schedule-item small { display: block; margin-top: 3px; color: #967d63; }
+.schedule-item .schedule-draft-note { margin-top: 8px; padding: 7px 10px; border-left: 2px solid #d8bc8d; border-radius: 0 7px 7px 0; color: #8b755d; background: rgba(240, 225, 200, .35); font-size: 13px; line-height: 1.6; }
 .schedule-highlight { border: 2px solid #bf7040; border-left-width: 6px; background: #fff0d5; box-shadow: 0 8px 20px rgba(165, 72, 36, .14); }
 .schedule-highlight .schedule-note { display: none; }
 .schedule-final { background: #fff9ed; }

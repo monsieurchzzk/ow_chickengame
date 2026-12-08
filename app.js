@@ -37,6 +37,12 @@ const currentRoundParticipants = [
     position: "감독",
     channelName: "투유toyou 채널 - CHZZK",
     channelUrl: "https://chzzk.naver.com/ccb95b80ee7be27f845e4f86fd9e159f"
+  },
+  {
+    name: "비글명수",
+    position: "감독",
+    channelName: "",
+    channelUrl: ""
   }
 ];
 
@@ -126,8 +132,22 @@ function renderParticipantRound(roundNumber) {
     emptyState.className = "participant-empty-state";
     emptyState.innerHTML = '<span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p>';
     roster.append(emptyState);
+    fitParticipantEmptyState(roster, emptyState);
     panel.append(confirmedNote, roster);
     participantRoundContent.replaceChildren(panel);
+    loadParticipantData().then(() => {
+      const spreadsheetPlayers = participantTeams.flatMap((team) => team.players);
+      currentRoundParticipants.forEach((participant) => {
+        const saved = spreadsheetPlayers.find((player) => player.name === participant.name);
+        if (saved) {
+          participant.channelName = saved.channelName;
+          participant.channelUrl = saved.channelUrl;
+        }
+      });
+      if (participantRoundSelect.value === String(selected.round)) {
+        roster.replaceChildren(...currentRoundParticipants.map(renderParticipantCard), emptyState);
+      }
+    }).catch((error) => console.error("참가자 방송 링크를 불러오지 못했습니다.", error));
     return;
   }
 
@@ -212,6 +232,23 @@ function fetchParticipantTable() {
     script.src = url.href;
     document.head.append(script);
   });
+}
+
+function fitParticipantEmptyState(roster, emptyState) {
+  const update = () => {
+    emptyState.classList.remove("is-full-row");
+    const cards = [...roster.querySelectorAll(":scope > .participant-card")];
+    const lastCard = cards.at(-1);
+    emptyState.classList.toggle("is-full-row", Boolean(lastCard && emptyState.offsetTop > lastCard.offsetTop));
+  };
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(update);
+    observer.observe(roster);
+  } else {
+    window.addEventListener("resize", update);
+  }
+  requestAnimationFrame(update);
 }
 
 function loadParticipantData() {
