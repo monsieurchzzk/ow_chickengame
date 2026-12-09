@@ -31,6 +31,14 @@ const participantRounds = [
   { round: 2, title: "제2회 치킨게임", current: false },
   { round: 1, title: "제1회 치킨게임", current: false }
 ];
+const currentRoundPositions = [
+  "감독",
+  // "탱커",
+  // "딜러A",
+  // "딜러B",
+  // "힐러A",
+  // "힐러B",
+];
 const currentRoundParticipants = [
   {
     name: "투유",
@@ -133,12 +141,14 @@ function renderParticipantRound(roundNumber) {
     confirmedNote.textContent = "아래 참가자는 현재까지 확정 인원입니다.";
     const roster = document.createElement("div");
     roster.className = "participant-roster-grid";
-    roster.append(...currentRoundParticipants.map(renderParticipantCard));
+    roster.append(...currentRoundPositions.map((position) => {
+      const players = currentRoundParticipants.filter((participant) => participant.position === position);
+      return renderParticipantPositionGroup(position, players);
+    }));
     const emptyState = document.createElement("div");
-    emptyState.className = "participant-empty-state";
+    emptyState.className = "participant-empty-state is-full-row";
     emptyState.innerHTML = '<span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p>';
     roster.append(emptyState);
-    fitParticipantEmptyState(roster, emptyState);
     panel.append(confirmedNote, roster);
     participantRoundContent.replaceChildren(panel);
     loadParticipantData().then(() => {
@@ -151,7 +161,10 @@ function renderParticipantRound(roundNumber) {
         }
       });
       if (participantRoundSelect.value === String(selected.round)) {
-        roster.replaceChildren(...currentRoundParticipants.map(renderParticipantCard), emptyState);
+        roster.replaceChildren(...currentRoundPositions.map((position) => {
+          const players = currentRoundParticipants.filter((participant) => participant.position === position);
+          return renderParticipantPositionGroup(position, players);
+        }), emptyState);
       }
     }).catch((error) => console.error("참가자 방송 링크를 불러오지 못했습니다.", error));
     return;
@@ -240,23 +253,6 @@ function fetchParticipantTable() {
   });
 }
 
-function fitParticipantEmptyState(roster, emptyState) {
-  const update = () => {
-    emptyState.classList.remove("is-full-row");
-    const cards = [...roster.querySelectorAll(":scope > .participant-card")];
-    const lastCard = cards.at(-1);
-    emptyState.classList.toggle("is-full-row", Boolean(lastCard && emptyState.offsetTop > lastCard.offsetTop));
-  };
-
-  if ("ResizeObserver" in window) {
-    const observer = new ResizeObserver(update);
-    observer.observe(roster);
-  } else {
-    window.addEventListener("resize", update);
-  }
-  requestAnimationFrame(update);
-}
-
 function loadParticipantData() {
   if (!participantLoadPromise) {
     participantLoadPromise = fetchParticipantTable().then((table) => {
@@ -281,6 +277,21 @@ function renderParticipantTeam(team) {
   const roster = document.createElement("div");
   roster.className = "participant-roster-grid";
   roster.append(...team.players.map(renderParticipantCard));
+  section.append(heading, roster);
+  return section;
+}
+
+function renderParticipantPositionGroup(position, players) {
+  const section = document.createElement("section");
+  section.className = "participant-position-group";
+  const heading = document.createElement("div");
+  heading.className = "participant-team-heading";
+  const name = document.createElement("h4");
+  name.textContent = position;
+  heading.append(name);
+  const roster = document.createElement("div");
+  roster.className = "participant-roster-grid";
+  roster.append(...players.map(renderParticipantCard));
   section.append(heading, roster);
   return section;
 }

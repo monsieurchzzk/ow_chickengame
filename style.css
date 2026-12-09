@@ -183,10 +183,11 @@ body {
 .participant-data-status { margin: 36px 0; color: #705d4a; text-align: center; }
 .participant-data-status.is-error { color: #a12e20; }
 .participant-team-list { display: grid; gap: 22px; }
-.participant-team { padding: 14px; border: 1px solid #e6c69b; border-radius: 18px; background: rgba(255, 248, 234, .62); }
+.participant-team, .participant-position-group { padding: 14px; border: 1px solid #e6c69b; border-radius: 18px; background: rgba(255, 248, 234, .62); }
 .participant-team-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 0 4px 10px; border-bottom: 1px solid #e9d3b2; }
 .participant-team-heading h4 { margin: 0; color: #642919; font-size: 21px; }
 .participant-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.participant-roster-grid > .participant-position-group { grid-column: 1 / -1; }
 .participant-roster-grid > .participant-empty-state.is-full-row { grid-column: 1 / -1; }
 .participant-card { display: flex; align-items: center; min-width: 0; max-width: 280px; min-height: 116px; gap: 12px; padding: 10px; border: 1px solid #e5c69d; border-radius: 15px; background: linear-gradient(145deg, #fffaf0, #f8e9d2); box-shadow: 0 3px 7px rgba(88, 52, 25, .1); }
 .participant-avatar { flex: 0 0 76px; width: 76px; height: 92px; border-radius: 12px; object-fit: cover; background: #e9d7bd; }
@@ -205,7 +206,7 @@ body {
   .participant-round-heading { align-items: flex-start; flex-direction: column; }
   .participant-ribbon { min-height: 42px; font-size: 18px; }
   .participant-subheading { font-size: 20px; }
-  .participant-team { padding: 10px; }
+  .participant-team, .participant-position-group { padding: 10px; }
   .participant-roster-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
   .participant-empty-state { min-height: 100px; }
   .participant-card { min-height: 100px; gap: 9px; padding: 8px; }
