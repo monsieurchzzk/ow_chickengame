@@ -43,6 +43,12 @@ const currentRoundParticipants = [
     position: "감독",
     channelName: "",
     channelUrl: ""
+  },
+  {
+    name: "콩빈e",
+    position: "감독",
+    channelName: "콩빈e 채널 - CHZZK",
+    channelUrl: "https://chzzk.naver.com/b8b3e8c37bafc3a7019f1555ecff7a9c"
   }
 ];
 
