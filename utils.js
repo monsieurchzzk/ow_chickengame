@@ -37,7 +37,9 @@ export function renderMarkdown(markdown) {
     const trimmed = lines[index].trim();
     if (!trimmed) {
       flushParagraph();
-      closeList();
+      const nextLine = lines[index + 1]?.trim() || "";
+      const nextIsListItem = /^([-*]|\d+\.)\s+/.test(nextLine);
+      if (!nextIsListItem) closeList();
       continue;
     }
 
@@ -72,16 +74,21 @@ export function renderMarkdown(markdown) {
       output.push("<hr>");
       continue;
     }
-    const listItem = trimmed.match(/^([-*]|\d+\.)\s+(.+)$/);
+    const listItem = trimmed.match(/^((\d+)\.|[-*])\s+(.+)$/);
     if (listItem) {
       flushParagraph();
       const nextType = /^\d/.test(listItem[1]) ? "ol" : "ul";
       if (listType !== nextType) {
         closeList();
-        output.push(`<${nextType}>`);
+        if (nextType === "ol") {
+          const start = listItem[2] ? ` start="${Number(listItem[2])}"` : "";
+          output.push(`<ol${start}>`);
+        } else {
+          output.push("<ul>");
+        }
         listType = nextType;
       }
-      output.push(`<li>${inlineMarkdown(listItem[2])}</li>`);
+      output.push(`<li>${inlineMarkdown(listItem[3])}</li>`);
       continue;
     }
     closeList();
