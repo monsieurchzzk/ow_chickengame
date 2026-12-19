@@ -7,6 +7,7 @@ import {
 const rulebookContent = document.getElementById("rulebook-content");
 const rulebookTitle = document.getElementById("rulebook-title");
 const rulebookRoundSelect = document.getElementById("rulebook-round");
+const rulebookLinkStatus = document.getElementById("rulebook-link-status");
 const hallChampionName = document.getElementById("hall-champion-name");
 const hallChampionRibbon = document.querySelector("#hall-champion-ribbon span");
 const hallChampionEmblem = document.getElementById("hall-champion-emblem");
@@ -24,6 +25,7 @@ let hallOfFameLoaded = false;
 let participantDataLoaded = false;
 let participantTeams = [];
 let participantLoadPromise = null;
+let lastHandledRoute = "";
 
 // 참가자 시트 연결 전 화면 구조용 회차 목록. 명단 데이터는 추후 시트 연결 시 교체합니다.
 const participantRounds = [
@@ -111,7 +113,17 @@ function updateSchedule() {
   updateApplicationCountdown(now);
 }
 
-function showView(view) {
+function getHashRoute() {
+  const route = location.hash.slice(1);
+  try {
+    return decodeURIComponent(route);
+  } catch {
+    return route;
+  }
+}
+
+function showView(route) {
+  const [view, round, anchorId] = route.split("/");
   const supportedViews = new Set(["home", "info", "records", "participants", "hall", "rules", "contact"]);
   const currentView = supportedViews.has(view) ? view : "home";
   pageViews.forEach((section) => {
@@ -123,7 +135,7 @@ function showView(view) {
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  if (currentView === "rules") loadRulebook();
+  if (currentView === "rules") loadRulebook(round, anchorId);
   if (currentView === "hall") loadHallOfFame();
   window.scrollTo(0, 0);
 }
@@ -588,14 +600,29 @@ function renderSelectedRulebook(round) {
   rulebookContent.classList.add("rulebook-loaded");
 }
 
-async function loadRulebook() {
+async function loadRulebook(requestedRound, anchorId) {
   rulebookContent.innerHTML = '<p class="rulebook-loading">규정집을 불러오는 중입니다...</p>';
   rulebookRoundSelect.disabled = true;
 
   try {
     await discoverRulebooks();
     if (!latestRulebookRound) throw new Error("규정집 파일이 없습니다.");
-    renderSelectedRulebook(latestRulebookRound);
+    const requestedRoundNumber = Number(requestedRound);
+    const selectedRound = Number.isInteger(requestedRoundNumber)
+      && requestedRoundNumber >= 1
+      && requestedRoundNumber <= latestRulebookRound
+      ? requestedRoundNumber
+      : latestRulebookRound;
+    renderSelectedRulebook(selectedRound);
+    rulebookLinkStatus.textContent = "";
+    if (anchorId) {
+      const target = document.getElementById(anchorId);
+      if (target) {
+        target.scrollIntoView({ block: "start" });
+      } else {
+        rulebookLinkStatus.textContent = "요청한 규정 위치를 찾을 수 없습니다.";
+      }
+    }
   } catch {
     rulebookContent.innerHTML = '<p class="rulebook-error">규정집을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
     rulebookRoundSelect.disabled = false;
@@ -606,15 +633,41 @@ rulebookRoundSelect.addEventListener("change", () => {
   renderSelectedRulebook(Number(rulebookRoundSelect.value));
 });
 
+rulebookContent.addEventListener("click", async (event) => {
+  const button = event.target instanceof Element
+    ? event.target.closest("[data-rulebook-anchor]")
+    : null;
+  if (!button) return;
+
+  const url = new URL(window.location.href);
+  url.hash = `rules/${rulebookRoundSelect.value}/${button.dataset.rulebookAnchor}`;
+  try {
+    await navigator.clipboard.writeText(url.toString());
+    rulebookLinkStatus.textContent = "규정 링크를 복사했습니다.";
+  } catch (error) {
+    console.error("Failed to copy the rulebook link.", error);
+    rulebookLinkStatus.textContent = "링크 복사에 실패했습니다. 브라우저의 클립보드 권한을 확인해 주세요.";
+  }
+});
+
 viewLinks.forEach((link) => link.addEventListener("click", (event) => {
   event.preventDefault();
   const view = link.dataset.viewLink;
   history.pushState(null, "", `#${view}`);
+  lastHandledRoute = view;
   showView(view);
 }));
-window.addEventListener("popstate", () => showView(location.hash.slice(1)));
+function handleRouteChange() {
+  const route = getHashRoute();
+  if (route === lastHandledRoute) return;
+  lastHandledRoute = route;
+  showView(route);
+}
+window.addEventListener("popstate", handleRouteChange);
+window.addEventListener("hashchange", handleRouteChange);
 
 updateSchedule();
 initializeParticipantRounds();
 window.setInterval(updateSchedule, 60 * 1000);
-showView(location.hash.slice(1));
+lastHandledRoute = getHashRoute();
+showView(lastHandledRoute);

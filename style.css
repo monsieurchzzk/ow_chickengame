@@ -107,6 +107,33 @@ body {
 #rulebook-content li { margin: 5px 0; padding-left: 3px; }
 #rulebook-content ul,
 #rulebook-content ol { padding-left: 1.6em; }
+#rulebook-content .rulebook-sublist { padding-left: 0.8em; list-style: none; }
+#rulebook-content .rulebook-copy-link {
+  margin-left: 0.45em;
+  padding: 1px 5px;
+  border: 1px solid #dfceb5;
+  border-radius: 4px;
+  color: #805523;
+  background: #fff6e7;
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.4;
+  cursor: pointer;
+}
+#rulebook-content li[id^="rulebook-article-"] {
+  position: relative;
+  padding-right: 2em;
+}
+#rulebook-content li[id^="rulebook-article-"] > .rulebook-copy-link {
+  position: absolute;
+  top: 0.1em;
+  right: 0;
+  margin: 0;
+}
+#rulebook-content .rulebook-copy-link:hover,
+#rulebook-content .rulebook-copy-link:focus-visible { color: #5c2d1b; border-color: #b98a53; }
+.rulebook-link-status:empty { display: none; }
+.rulebook-link-status { margin: 8px 0 0; color: #705d4a; font-size: 14px; }
 #rulebook-content hr { margin: 28px 0; border: 0; border-top: 1px solid #e6d7c2; }
 #rulebook-content code { padding: 2px 6px; border-radius: 4px; background: #f0e4d2; }
 .rulebook-loading,

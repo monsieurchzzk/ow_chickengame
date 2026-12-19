@@ -19,6 +19,17 @@ export function renderMarkdown(markdown) {
   const output = [];
   let paragraph = [];
   let listType = null;
+  let currentArticleNumber = null;
+  let articleItemAnchorCounts = new Map();
+
+  const copyLinkButton = (id, label) =>
+    `<button class="rulebook-copy-link" type="button" data-rulebook-anchor="${id}" aria-label="${label} 링크 복사" title="${label} 링크 복사">↗</button>`;
+  const createArticleItemId = (number) => {
+    const baseId = `rulebook-article-${currentArticleNumber}-item-${number.replace(/\./g, "-")}`;
+    const count = (articleItemAnchorCounts.get(baseId) || 0) + 1;
+    articleItemAnchorCounts.set(baseId, count);
+    return count === 1 ? baseId : `${baseId}-${count}`;
+  };
 
   const flushParagraph = () => {
     if (paragraph.length) {
@@ -65,7 +76,22 @@ export function renderMarkdown(markdown) {
       flushParagraph();
       closeList();
       const level = heading[1].length;
-      output.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+      const chapter = heading[2].match(/^제(\d+)장(?:[.\s]|$)/);
+      const article = heading[2].match(/^제(\d+)조(?:[.\s]|$)/);
+      const headingId = chapter
+        ? `rulebook-chapter-${chapter[1]}`
+        : article
+          ? `rulebook-article-${article[1]}`
+          : null;
+      if (chapter) currentArticleNumber = null;
+      if (article) {
+        currentArticleNumber = article[1];
+        articleItemAnchorCounts = new Map();
+      }
+      const headingLink = headingId
+        ? copyLinkButton(headingId, chapter ? `제${chapter[1]}장` : `제${article[1]}조`)
+        : "";
+      output.push(`<h${level}${headingId ? ` id="${headingId}"` : ""}>${inlineMarkdown(heading[2])}${headingLink}</h${level}>`);
       continue;
     }
     if (/^(---+|\*\*\*+|___+)$/.test(trimmed)) {
@@ -88,7 +114,26 @@ export function renderMarkdown(markdown) {
         }
         listType = nextType;
       }
-      output.push(`<li>${inlineMarkdown(listItem[3])}</li>`);
+      const nestedRuleMatch = nextType === "ol"
+        ? lines[index + 1]?.match(/^\s{2,}(\d+)\.(\d+)\.\s+(.+)$/)
+        : null;
+      const nestedRule = nestedRuleMatch && nestedRuleMatch[1] === listItem[2]
+        ? nestedRuleMatch
+        : null;
+      const itemId = currentArticleNumber && nextType === "ol"
+        ? createArticleItemId(listItem[2])
+        : null;
+      const nestedItemId = currentArticleNumber && nestedRule
+        ? createArticleItemId(`${nestedRule[1]}.${nestedRule[2]}`)
+        : null;
+      const nestedContent = nestedItemId
+        ? `<ol class="rulebook-sublist"><li id="${nestedItemId}">${inlineMarkdown(`${nestedRule[1]}.${nestedRule[2]}. ${nestedRule[3]}`)}${copyLinkButton(nestedItemId, `제${currentArticleNumber}조 제${nestedRule[1]}.${nestedRule[2]}항`)}</li></ol>`
+        : "";
+      const itemLink = itemId
+        ? copyLinkButton(itemId, `제${currentArticleNumber}조 제${listItem[2]}항`)
+        : "";
+      output.push(`<li${itemId ? ` id="${itemId}"` : ""}>${inlineMarkdown(listItem[3])}${itemLink}${nestedContent}</li>`);
+      if (nestedContent) index += 1;
       continue;
     }
     closeList();
@@ -108,9 +153,9 @@ function seoulTimestamp(month, day, hour = 0, minute = 0, second = 0) {
 export function getScheduleProgress(now = new Date()) {
   const stages = [
     { id: "application", start: seoulTimestamp(11, 4), end: seoulTimestamp(12, 15, 23, 59, 59) + 1000 },
-    { id: "roster", start: seoulTimestamp(12, 15, 23, 59, 59) + 1000, end: seoulTimestamp(12, 21, 18) },
-    { id: "draft", start: seoulTimestamp(12, 21, 18), end: seoulTimestamp(12, 22) },
-    { id: "practice", start: seoulTimestamp(12, 21), end: seoulTimestamp(12, 30, 18) },
+    { id: "roster", start: seoulTimestamp(12, 15, 23, 59, 59) + 1000, end: seoulTimestamp(12, 20, 19, 30) },
+    { id: "draft", start: seoulTimestamp(12, 20, 19, 30), end: seoulTimestamp(12, 21) },
+    { id: "practice", start: seoulTimestamp(12, 20), end: seoulTimestamp(12, 30) },
     { id: "tournament", start: seoulTimestamp(12, 30, 18), end: seoulTimestamp(12, 31, 17) }
   ];
   const currentTime = now.getTime();
