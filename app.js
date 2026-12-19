@@ -26,6 +26,24 @@ let participantDataLoaded = false;
 let participantTeams = [];
 let participantLoadPromise = null;
 let lastHandledRoute = "";
+let rulebookToastTimer = 0;
+
+function showRulebookToast(message, isError = false) {
+  window.clearTimeout(rulebookToastTimer);
+  rulebookLinkStatus.textContent = message;
+  rulebookLinkStatus.classList.toggle("is-error", isError);
+  rulebookLinkStatus.classList.add("is-visible");
+  rulebookToastTimer = window.setTimeout(() => {
+    rulebookLinkStatus.textContent = "";
+    rulebookLinkStatus.classList.remove("is-visible", "is-error");
+  }, 3000);
+}
+
+function clearRulebookToast() {
+  window.clearTimeout(rulebookToastTimer);
+  rulebookLinkStatus.textContent = "";
+  rulebookLinkStatus.classList.remove("is-visible", "is-error");
+}
 
 // 참가자 시트 연결 전 화면 구조용 회차 목록. 명단 데이터는 추후 시트 연결 시 교체합니다.
 const participantRounds = [
@@ -614,13 +632,13 @@ async function loadRulebook(requestedRound, anchorId) {
       ? requestedRoundNumber
       : latestRulebookRound;
     renderSelectedRulebook(selectedRound);
-    rulebookLinkStatus.textContent = "";
+    clearRulebookToast();
     if (anchorId) {
       const target = document.getElementById(anchorId);
       if (target) {
         target.scrollIntoView({ block: "start" });
       } else {
-        rulebookLinkStatus.textContent = "요청한 규정 위치를 찾을 수 없습니다.";
+        showRulebookToast("요청한 규정 위치를 찾을 수 없습니다.", true);
       }
     }
   } catch {
@@ -643,10 +661,10 @@ rulebookContent.addEventListener("click", async (event) => {
   url.hash = `rules/${rulebookRoundSelect.value}/${button.dataset.rulebookAnchor}`;
   try {
     await navigator.clipboard.writeText(url.toString());
-    rulebookLinkStatus.textContent = "규정 링크를 복사했습니다.";
+    showRulebookToast("링크가 복사되었습니다.");
   } catch (error) {
     console.error("Failed to copy the rulebook link.", error);
-    rulebookLinkStatus.textContent = "링크 복사에 실패했습니다. 브라우저의 클립보드 권한을 확인해 주세요.";
+    showRulebookToast("링크 복사에 실패했습니다. 브라우저의 클립보드 권한을 확인해 주세요.", true);
   }
 });
 

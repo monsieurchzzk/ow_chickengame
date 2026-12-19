@@ -133,7 +133,33 @@ body {
 #rulebook-content .rulebook-copy-link:hover,
 #rulebook-content .rulebook-copy-link:focus-visible { color: #5c2d1b; border-color: #b98a53; }
 .rulebook-link-status:empty { display: none; }
-.rulebook-link-status { margin: 8px 0 0; color: #705d4a; font-size: 14px; }
+.rulebook-link-status {
+  position: fixed;
+  z-index: 1000;
+  right: 16px;
+  bottom: 20px;
+  left: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  color: #fff8e8;
+  background: #3b2b21;
+  box-shadow: 0 8px 28px rgba(43, 33, 24, 0.28);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+}
+.rulebook-link-status.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.rulebook-link-status.is-error { background: #a12e20; }
+@media (prefers-reduced-motion: reduce) {
+  .rulebook-link-status { transition: none; }
+}
 #rulebook-content hr { margin: 28px 0; border: 0; border-top: 1px solid #e6d7c2; }
 #rulebook-content code { padding: 2px 6px; border-radius: 4px; background: #f0e4d2; }
 .rulebook-loading,
