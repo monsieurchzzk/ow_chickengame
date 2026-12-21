@@ -114,26 +114,28 @@ export function renderMarkdown(markdown) {
         }
         listType = nextType;
       }
-      const nestedRuleMatch = nextType === "ol"
-        ? lines[index + 1]?.match(/^\s{2,}(\d+)\.(\d+)\.\s+(.+)$/)
-        : null;
-      const nestedRule = nestedRuleMatch && nestedRuleMatch[1] === listItem[2]
-        ? nestedRuleMatch
-        : null;
+      const nestedRules = [];
+      let nestedIndex = index + 1;
+      while (currentArticleNumber && nextType === "ol" && nestedIndex < lines.length) {
+        const nestedRule = lines[nestedIndex].match(/^\s{2,}(\d+)\.(\d+)\.\s+(.+)$/);
+        if (!nestedRule || nestedRule[1] !== listItem[2]) break;
+        nestedRules.push(nestedRule);
+        nestedIndex += 1;
+      }
       const itemId = currentArticleNumber && nextType === "ol"
         ? createArticleItemId(listItem[2])
         : null;
-      const nestedItemId = currentArticleNumber && nestedRule
-        ? createArticleItemId(`${nestedRule[1]}.${nestedRule[2]}`)
-        : null;
-      const nestedContent = nestedItemId
-        ? `<ol class="rulebook-sublist"><li id="${nestedItemId}">${inlineMarkdown(`${nestedRule[1]}.${nestedRule[2]}. ${nestedRule[3]}`)}${copyLinkButton(nestedItemId, `제${currentArticleNumber}조 제${nestedRule[1]}.${nestedRule[2]}항`)}</li></ol>`
+      const nestedContent = nestedRules.length
+        ? `<ol class="rulebook-sublist">${nestedRules.map((nestedRule) => {
+          const nestedItemId = createArticleItemId(`${nestedRule[1]}.${nestedRule[2]}`);
+          return `<li id="${nestedItemId}">${inlineMarkdown(`${nestedRule[1]}.${nestedRule[2]}. ${nestedRule[3]}`)}${copyLinkButton(nestedItemId, `제${currentArticleNumber}조 제${nestedRule[1]}.${nestedRule[2]}항`)}</li>`;
+        }).join("")}</ol>`
         : "";
       const itemLink = itemId
         ? copyLinkButton(itemId, `제${currentArticleNumber}조 제${listItem[2]}항`)
         : "";
       output.push(`<li${itemId ? ` id="${itemId}"` : ""}>${inlineMarkdown(listItem[3])}${itemLink}${nestedContent}</li>`);
-      if (nestedContent) index += 1;
+      if (nestedContent) index = nestedIndex - 1;
       continue;
     }
     closeList();
