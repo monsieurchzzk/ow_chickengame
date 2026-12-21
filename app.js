@@ -45,7 +45,7 @@ function clearRulebookToast() {
   rulebookLinkStatus.classList.remove("is-visible", "is-error");
 }
 
-// 참가자 시트 연결 전 화면 구조용 회차 목록. 명단 데이터는 추후 시트 연결 시 교체합니다.
+// 참가자 시트(gid=0)의 회차별 명단을 화면에 표시합니다.
 const participantRounds = [
   { round: 3, title: "제3회 치킨게임", current: true },
   { round: 2, title: "제2회 치킨게임", current: false },
@@ -83,6 +83,26 @@ const currentRoundParticipants = [
     position: "감독",
     channelName: "세티아 채널 - CHZZK",
     channelUrl: "https://chzzk.naver.com/66df6e4f80e556706da391ed59aefbf9"
+  }
+];
+const currentRoundCoaches = [
+  {
+    name: "대진유",
+    position: "탱커 코치",
+    channelName: "대진유 채널 - CHZZK",
+    channelUrl: "https://chzzk.naver.com/5e5672f83c5250952fc750e068ef3c04"
+  },
+  {
+    name: "신소칩",
+    position: "딜러 코치",
+    channelName: "신소칩 채널 - CHZZK",
+    channelUrl: "https://chzzk.naver.com/acbdf61e7c0b45219e9d2a97e451ce77"
+  },
+  {
+    name: "카라스샘",
+    position: "지원 코치",
+    channelName: "카라스샘 채널 - CHZZK",
+    channelUrl: ""
   }
 ];
 
@@ -174,13 +194,13 @@ function renderParticipantRound(roundNumber) {
     panel.querySelector(".participant-ribbon").textContent = selected.title;
     const confirmedNote = document.createElement("p");
     confirmedNote.className = "participant-confirmed-note";
-    confirmedNote.textContent = "아래 참가자는 현재까지 확정 인원입니다.";
+    // confirmedNote.textContent = "아래 참가자는 현재까지 확정 인원입니다.";
     const roster = document.createElement("div");
     roster.className = "participant-team-list";
     roster.append(...currentRoundPositions.map((position) => {
       const players = currentRoundParticipants.filter((participant) => participant.position === position);
       return renderParticipantPositionGroup(position, players);
-    }));
+    }), renderParticipantTeam({ name: "코치진", players: currentRoundCoaches }));
     const emptyState = document.createElement("div");
     emptyState.className = "participant-empty-state is-full-row";
     emptyState.innerHTML = '<span class="participant-empty-icon" aria-hidden="true">👥</span><p>현재 회차 참가자 정보는 준비 중입니다.</p>';
@@ -189,8 +209,16 @@ function renderParticipantRound(roundNumber) {
     participantRoundContent.replaceChildren(panel);
     loadParticipantData().then(() => {
       if (participantRoundSelect.value === String(selected.round)) {
-        const teams = participantTeams.filter((team) => team.round === selected.round);
-        if (teams.length) roster.replaceChildren(...teams.map(renderParticipantTeam));
+        const teams = participantTeams
+          .filter((team) => team.round === selected.round)
+          .map((team) => ({ ...team, players: team.players.filter((player) => player.position !== "코치") }))
+          .filter((team) => team.players.length);
+        if (teams.length) {
+          roster.replaceChildren(
+            ...teams.map(renderParticipantTeam),
+            renderParticipantTeam({ name: "코치진", players: currentRoundCoaches })
+          );
+        }
       }
     }).catch((error) => console.error("참가자 방송 링크를 불러오지 못했습니다.", error));
     return;
@@ -352,30 +380,17 @@ function renderParticipantCard(player) {
   const name = document.createElement("h5");
   name.textContent = player.name;
   const position = document.createElement("span");
-  position.className = `participant-position${player.position === "감독" ? " is-coach" : ""}`;
+  position.className = `participant-position${player.position === "감독" || player.position.endsWith("코치") ? " is-coach" : ""}`;
   position.textContent = player.position;
   const channel = document.createElement("div");
   channel.className = "participant-channel";
-  if (!player.channelName && !player.channelUrl) {
-    const label = document.createElement("span");
-    label.className = "participant-non-streamer";
-    label.textContent = "비방송인";
-    channel.append(label);
-  } else if (player.channelUrl) {
-    let channelUrl;
-    try {
-      channelUrl = new URL(player.channelUrl);
-    } catch {
-      channelUrl = null;
-    }
-    if (!channelUrl || !["http:", "https:"].includes(channelUrl.protocol)) {
-      const label = document.createElement("span");
-      label.textContent = "방송 링크 없음";
-      channel.append(label);
-      details.append(name, position, channel);
-      card.append(image, details);
-      return card;
-    }
+  let channelUrl;
+  try {
+    channelUrl = player.channelUrl ? new URL(player.channelUrl) : null;
+  } catch {
+    channelUrl = null;
+  }
+  if (channelUrl && ["http:", "https:"].includes(channelUrl.protocol)) {
     const link = document.createElement("a");
     link.href = channelUrl.href;
     link.target = "_blank";
@@ -385,7 +400,8 @@ function renderParticipantCard(player) {
     channel.append(link);
   } else {
     const label = document.createElement("span");
-    label.textContent = "방송 링크 없음";
+    label.className = "participant-non-streamer";
+    label.textContent = "비방송인";
     channel.append(label);
   }
   details.append(name, position, channel);
