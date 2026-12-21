@@ -77,6 +77,12 @@ const currentRoundParticipants = [
     position: "감독",
     channelName: "콩빈e 채널 - CHZZK",
     channelUrl: "https://chzzk.naver.com/b8b3e8c37bafc3a7019f1555ecff7a9c"
+  },
+  {
+    name: "세티아",
+    position: "감독",
+    channelName: "세티아 채널 - CHZZK",
+    channelUrl: "https://chzzk.naver.com/66df6e4f80e556706da391ed59aefbf9"
   }
 ];
 
@@ -170,7 +176,7 @@ function renderParticipantRound(roundNumber) {
     confirmedNote.className = "participant-confirmed-note";
     confirmedNote.textContent = "아래 참가자는 현재까지 확정 인원입니다.";
     const roster = document.createElement("div");
-    roster.className = "participant-roster-grid";
+    roster.className = "participant-team-list";
     roster.append(...currentRoundPositions.map((position) => {
       const players = currentRoundParticipants.filter((participant) => participant.position === position);
       return renderParticipantPositionGroup(position, players);
@@ -182,19 +188,9 @@ function renderParticipantRound(roundNumber) {
     panel.append(confirmedNote, roster);
     participantRoundContent.replaceChildren(panel);
     loadParticipantData().then(() => {
-      const spreadsheetPlayers = participantTeams.flatMap((team) => team.players);
-      currentRoundParticipants.forEach((participant) => {
-        const saved = spreadsheetPlayers.find((player) => player.name === participant.name);
-        if (saved) {
-          participant.channelName = saved.channelName;
-          participant.channelUrl = saved.channelUrl;
-        }
-      });
       if (participantRoundSelect.value === String(selected.round)) {
-        roster.replaceChildren(...currentRoundPositions.map((position) => {
-          const players = currentRoundParticipants.filter((participant) => participant.position === position);
-          return renderParticipantPositionGroup(position, players);
-        }), emptyState);
+        const teams = participantTeams.filter((team) => team.round === selected.round);
+        if (teams.length) roster.replaceChildren(...teams.map(renderParticipantTeam));
       }
     }).catch((error) => console.error("참가자 방송 링크를 불러오지 못했습니다.", error));
     return;
@@ -360,7 +356,7 @@ function renderParticipantCard(player) {
   position.textContent = player.position;
   const channel = document.createElement("div");
   channel.className = "participant-channel";
-  if (!player.channelName) {
+  if (!player.channelName && !player.channelUrl) {
     const label = document.createElement("span");
     label.className = "participant-non-streamer";
     label.textContent = "비방송인";

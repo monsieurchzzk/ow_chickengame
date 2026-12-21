@@ -91,9 +91,12 @@ def main() -> int:
     parser.add_argument("--sheet-url", default=DEFAULT_SHEET, help="Google Sheets 주소 (기본: 요청에 제공된 시트)")
     parser.add_argument("--name-column", default="B", help="선수 이름 컬럼 (기본 B)")
     parser.add_argument("--url-column", default="F", help="방송국 주소 컬럼 (기본 F: E열 링크 주소 추출용)")
+    parser.add_argument("--round", type=str, help="이 회차의 행만 처리 (예: 3)")
+    parser.add_argument("--round-column", default="A", help="회차 컬럼 (기본 A)")
+    parser.add_argument("--overwrite", action="store_true", help="기존 프로필 이미지도 다시 다운로드해 갱신")
     parser.add_argument("--output", default="assets/members", help="저장 폴더")
     parser.add_argument("--limit", type=int, default=None, help="처리할 데이터 행 수 제한 (예: 테스트용 --limit 3)")
-    parser.add_argument("--only-player", help="특정 선수만 처리 (예: 삐 선수 테스트)")
+    parser.add_argument("--only-player", action="append", help="특정 선수만 처리 (여러 번 지정 가능)")
     parser.add_argument("--delay", type=float, default=8.0, help="요청 사이 최소 대기 초 (기본 8초, 무작위 추가 대기 포함)")
     args = parser.parse_args()
     if args.delay < 2:
@@ -103,6 +106,7 @@ def main() -> int:
 
     name_col = column_index(args.name_column)
     url_col = column_index(args.url_column)
+    round_col = column_index(args.round_column)
     out_dir = Path(args.output)
     try:
         sheet_data, _ = request_bytes(csv_export_url(args.sheet_url), timeout=20, cap=8 * 1024 * 1024)
@@ -126,9 +130,12 @@ def main() -> int:
 
     # Skip the first row as the header; process rows in order, one at a time.
     data_rows = list(enumerate(rows[1:], start=2))
+    if args.round is not None:
+        data_rows = [(row_number, row) for row_number, row in data_rows
+                     if len(row) > round_col and (re.search(r"\d+", row[round_col]) or [None])[0] == args.round]
     if args.only_player:
         data_rows = [(row_number, row) for row_number, row in data_rows
-                     if len(row) > name_col and row[name_col].strip() == args.only_player]
+                     if len(row) > name_col and row[name_col].strip() in args.only_player]
     if args.limit is not None:
         data_rows = data_rows[:args.limit]
     report = out_dir / "failed_players.csv"
@@ -178,7 +185,8 @@ def main() -> int:
                 skipped += 1
                 continue
             safe_player = safe_filename(player, f"row_{row_number}")
-            if any(path.stem == safe_player for path in out_dir.iterdir() if path.is_file()):
+            existing_images = [path for path in out_dir.iterdir() if path.is_file() and path.stem == safe_player]
+            if existing_images and not args.overwrite:
                 print(f"행 {row_number} ({player}): 이미 저장되어 있어 건너뜀")
                 failures_by_player.pop(player, None)
                 skipped += 1
@@ -210,9 +218,13 @@ def main() -> int:
                     continue
                 filename = safe_player + image_extension(image_url, content_type)
                 destination = out_dir / filename
-                if destination.exists():
+                if destination.exists() and not args.overwrite:
                     destination = out_dir / f"{safe_player}_{row_number}{image_extension(image_url, content_type)}"
                 destination.write_bytes(image_data)
+                if args.overwrite:
+                    for old_image in existing_images:
+                        if old_image != destination:
+                            old_image.unlink()
                 print(f"행 {row_number} ({player}): 저장 완료 → {destination}")
                 failures_by_player.pop(player, None)
                 saved += 1
