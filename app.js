@@ -25,6 +25,10 @@ let hallOfFameLoaded = false;
 let participantDataLoaded = false;
 let participantTeams = [];
 let participantLoadPromise = null;
+let participantLiveStatuses = new Map();
+let participantLiveStatusRequest = null;
+let participantLiveStatusFetchState = "idle";
+let participantLiveStatusLastAttempt = 0;
 let lastHandledRoute = "";
 let rulebookToastTimer = 0;
 
@@ -51,6 +55,10 @@ const participantRounds = [
   { round: 2, title: "제2회 치킨게임", current: false },
   { round: 1, title: "제1회 치킨게임", current: false }
 ];
+const currentParticipantRound = participantRounds.find((round) => round.current)?.round || 3;
+const participantLiveStatusSheetGid = "723424786";
+const participantLiveStatusRefreshMs = 5 * 60 * 1000;
+const participantLiveStatusMaxAgeMs = 15 * 60 * 1000;
 const currentRoundPositions = [
   "감독",
   // "탱커",
@@ -181,6 +189,9 @@ function showView(route) {
   });
   if (currentView === "rules") loadRulebook(round, anchorId);
   if (currentView === "hall") loadHallOfFame();
+  if (currentView === "participants" && Number(participantRoundSelect.value) === currentParticipantRound) {
+    loadParticipantLiveStatuses();
+  }
   window.scrollTo(0, 0);
 }
 
@@ -190,7 +201,7 @@ function renderParticipantRound(roundNumber) {
   if (selected.current) {
     const panel = document.createElement("section");
     panel.className = "participant-round-panel";
-    panel.innerHTML = `<div class="participant-round-heading"><div class="participant-ribbon"></div><!-- <span class="participant-live-legend"><i></i>방송중 <i class="is-off"></i>방송 OFF</span> --></div><h3 class="participant-subheading">현재 회차 참가자</h3>`;
+    panel.innerHTML = '<div class="participant-round-heading"><div class="participant-ribbon"></div><div class="participant-live-summary"><span class="participant-live-legend"><i></i>LIVE <i class="is-off"></i>OFFLINE</span><span class="participant-multiview-note">팀 멀티뷰는 LIVE 선수만 포함</span><span class="participant-live-updated" data-live-status-updated>방송 상태 확인 중...</span></div></div><h3 class="participant-subheading">현재 회차 참가자</h3>';
     panel.querySelector(".participant-ribbon").textContent = selected.title;
     const confirmedNote = document.createElement("p");
     confirmedNote.className = "participant-confirmed-note";
@@ -199,7 +210,7 @@ function renderParticipantRound(roundNumber) {
     roster.className = "participant-team-list";
     roster.append(...currentRoundPositions.map((position) => {
       const players = currentRoundParticipants.filter((participant) => participant.position === position);
-      return renderParticipantPositionGroup(position, players);
+      return renderParticipantPositionGroup(position, players, selected.round);
     }), renderParticipantTeam({ name: "코치진", players: currentRoundCoaches }));
     const emptyState = document.createElement("div");
     emptyState.className = "participant-empty-state is-full-row";
@@ -207,6 +218,7 @@ function renderParticipantRound(roundNumber) {
     roster.append(emptyState);
     panel.append(confirmedNote, roster);
     participantRoundContent.replaceChildren(panel);
+    loadParticipantLiveStatuses();
     loadParticipantData().then(() => {
       if (participantRoundSelect.value === String(selected.round)) {
         const teams = participantTeams
@@ -218,6 +230,7 @@ function renderParticipantRound(roundNumber) {
             ...teams.map(renderParticipantTeam),
             renderParticipantTeam({ name: "코치진", players: currentRoundCoaches })
           );
+          updateParticipantLiveStatusUI();
         }
       }
     }).catch((error) => console.error("참가자 방송 링크를 불러오지 못했습니다.", error));
@@ -320,6 +333,183 @@ function loadParticipantData() {
   return participantLoadPromise;
 }
 
+function fetchParticipantLiveStatusTable() {
+  return new Promise((resolve, reject) => {
+    const callbackName = `participantLiveStatus_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const script = document.createElement("script");
+    let finished = false;
+    const timeout = window.setTimeout(() => finish(new Error("라이브 상태 시트 응답 시간이 초과되었습니다.")), 15000);
+
+    function finish(error, response) {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+      if (error) reject(error);
+      else if (response?.status !== "ok") reject(new Error(response?.errors?.[0]?.detailed_message || "라이브 상태 시트를 읽지 못했습니다."));
+      else resolve(response.table);
+    }
+
+    window[callbackName] = (response) => finish(null, response);
+    script.onerror = () => finish(new Error("공개 라이브 상태 스프레드시트를 불러오지 못했습니다."));
+    const url = new URL("https://docs.google.com/spreadsheets/d/1kbc5i49Y-tj1-1cL_cwMF7-9PMnGCzVnVS78P4X_Qww/gviz/tq");
+    url.searchParams.set("gid", participantLiveStatusSheetGid);
+    url.searchParams.set("tqx", `out:json;responseHandler:${callbackName}`);
+    script.src = url.href;
+    document.head.append(script);
+  });
+}
+
+function parseParticipantLiveStatuses(table) {
+  if (!table?.cols?.length) throw new Error("라이브 상태 시트에 열이 없습니다.");
+  const headers = table.cols.map((column) => (column.label || "").trim());
+  const columnIndex = (name) => {
+    const index = headers.indexOf(name);
+    if (index < 0) throw new Error(`라이브 상태 시트에서 '${name}' 열을 찾을 수 없습니다.`);
+    return index;
+  };
+  const roundIndex = columnIndex("회차");
+  const nameIndex = columnIndex("선수명");
+  const channelIdIndex = headers.includes("채널 ID")
+    ? columnIndex("채널 ID")
+    : columnIndex("방송국 URL");
+  const statusIndex = columnIndex("라이브 상태");
+  const checkedAtIndex = columnIndex("마지막 확인 시각");
+  const statuses = new Map();
+
+  table.rows.forEach((row) => {
+    const cells = row.c || [];
+    const value = (index) => String(cells[index]?.f ?? cells[index]?.v ?? "").trim();
+    const round = Number(value(roundIndex));
+    const channelId = value(channelIdIndex).toLowerCase();
+    if (round !== currentParticipantRound || !/^[a-f0-9]{32}$/.test(channelId)) return;
+
+    const rawStatus = value(statusIndex).toUpperCase();
+    const status = ["LIVE", "OFFLINE", "UNKNOWN"].includes(rawStatus) ? rawStatus : "UNKNOWN";
+    const checkedAtCell = cells[checkedAtIndex];
+    const checkedAtLabel = String(checkedAtCell?.f ?? "").trim();
+    statuses.set(channelId, {
+      name: value(nameIndex),
+      status,
+      checkedAt: parseParticipantStatusDate(checkedAtCell),
+      checkedAtLabel
+    });
+  });
+
+  if (!statuses.size) throw new Error("현재 회차의 라이브 상태 데이터가 없습니다.");
+  return statuses;
+}
+
+function parseParticipantStatusDate(cell) {
+  const formatted = String(cell?.f ?? "").trim();
+  const formattedMatch = formatted.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/);
+  if (formattedMatch) {
+    const [, year, month, day, hour, minute, second] = formattedMatch;
+    return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+  }
+
+  const rawMatch = String(cell?.v ?? "").match(/^Date\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+)\)$/);
+  if (rawMatch) {
+    const [, year, month, day, hour, minute, second] = rawMatch;
+    return new Date(Number(year), Number(month), Number(day), Number(hour), Number(minute), Number(second));
+  }
+  return null;
+}
+
+function loadParticipantLiveStatuses(force = false) {
+  if (participantLiveStatusRequest) return participantLiveStatusRequest;
+  if (!force && participantLiveStatusLastAttempt && Date.now() - participantLiveStatusLastAttempt < participantLiveStatusRefreshMs) {
+    return Promise.resolve();
+  }
+
+  participantLiveStatusLastAttempt = Date.now();
+  participantLiveStatusFetchState = "loading";
+  updateParticipantLiveStatusUI();
+  participantLiveStatusRequest = fetchParticipantLiveStatusTable()
+    .then(parseParticipantLiveStatuses)
+    .then((statuses) => {
+      participantLiveStatuses = statuses;
+      participantLiveStatusFetchState = "loaded";
+      updateParticipantLiveStatusUI();
+    })
+    .catch((error) => {
+      participantLiveStatusFetchState = "error";
+      console.error("참가자 라이브 상태를 불러오지 못했습니다.", error);
+      updateParticipantLiveStatusUI();
+    })
+    .finally(() => {
+      participantLiveStatusRequest = null;
+    });
+  return participantLiveStatusRequest;
+}
+
+function getChzzkChannelId(channelUrl) {
+  const value = String(channelUrl || "");
+  if (!/chzzk\.naver\.com/i.test(value)) return "";
+  return value.match(/\/([a-f0-9]{32})(?:[/?#]|$)/i)?.[1]?.toLowerCase() || "";
+}
+
+function getParticipantLiveStatus(channelId) {
+  const record = participantLiveStatuses.get(channelId);
+  if (!record) return participantLiveStatusFetchState === "idle" || participantLiveStatusFetchState === "loading"
+    ? "CHECKING"
+    : "UNKNOWN";
+  if (!record.checkedAt || Date.now() - record.checkedAt.getTime() > participantLiveStatusMaxAgeMs) return "STALE";
+  return record.status;
+}
+
+function updateParticipantLiveStatusUI() {
+  participantRoundContent.querySelectorAll(".participant-live-status[data-channel-id]").forEach((badge) => {
+    const status = getParticipantLiveStatus(badge.dataset.channelId);
+    const labels = {
+      LIVE: "LIVE",
+      OFFLINE: "OFFLINE",
+      UNKNOWN: "확인 불가",
+      STALE: "갱신 지연",
+      CHECKING: "확인 중"
+    };
+    badge.className = `participant-live-status is-${status.toLowerCase()}`;
+    badge.textContent = labels[status];
+  });
+
+  participantRoundContent.querySelectorAll(".participant-team").forEach((team) => {
+    const multiviewLink = team.querySelector(".participant-multiview-link");
+    if (!multiviewLink) return;
+
+    const channelIds = [...new Set(
+      [...team.querySelectorAll(".participant-card[data-channel-id]")]
+        .map((card) => card.dataset.channelId)
+        .filter((channelId) => getParticipantLiveStatus(channelId) === "LIVE")
+    )];
+    if (!channelIds.length) {
+      multiviewLink.hidden = true;
+      multiviewLink.removeAttribute("href");
+      return;
+    }
+
+    const teamName = team.querySelector(".participant-team-heading h4").textContent;
+    multiviewLink.href = `https://mul.live/${channelIds.join("/")}`;
+    multiviewLink.textContent = `멀티뷰 보기 (${channelIds.length}) ↗`;
+    multiviewLink.setAttribute("aria-label", `${teamName} 팀 LIVE 방송 ${channelIds.length}개 멀티뷰로 보기`);
+    multiviewLink.hidden = false;
+  });
+
+  const updatedLabel = participantRoundContent.querySelector("[data-live-status-updated]");
+  if (!updatedLabel) return;
+  const latestRecord = [...participantLiveStatuses.values()]
+    .filter((record) => record.checkedAt)
+    .sort((a, b) => b.checkedAt - a.checkedAt)[0];
+  if (latestRecord) {
+    const failed = participantLiveStatusFetchState === "error" ? " · 새로고침 실패" : "";
+    updatedLabel.textContent = `마지막 확인: ${latestRecord.checkedAtLabel || "시간 정보 없음"}${failed}`;
+  } else if (participantLiveStatusFetchState === "error") {
+    updatedLabel.textContent = "방송 상태를 불러오지 못했습니다.";
+  } else {
+    updatedLabel.textContent = "방송 상태 확인 중...";
+  }
+}
+
 function renderParticipantTeam(team) {
   const section = document.createElement("section");
   section.className = "participant-team";
@@ -330,12 +520,20 @@ function renderParticipantTeam(team) {
   heading.append(name);
   const roster = document.createElement("div");
   roster.className = "participant-roster-grid";
-  roster.append(...team.players.map(renderParticipantCard));
+  roster.append(...team.players.map((player) => renderParticipantCard(player, team.round)));
+  if (Number(team.round) === currentParticipantRound) {
+    const multiviewLink = document.createElement("a");
+    multiviewLink.className = "participant-multiview-link";
+    multiviewLink.target = "_blank";
+    multiviewLink.rel = "noopener noreferrer";
+    multiviewLink.hidden = true;
+    heading.append(multiviewLink);
+  }
   section.append(heading, roster);
   return section;
 }
 
-function renderParticipantPositionGroup(position, players) {
+function renderParticipantPositionGroup(position, players, round) {
   const section = document.createElement("section");
   section.className = "participant-position-group";
   const heading = document.createElement("div");
@@ -345,12 +543,12 @@ function renderParticipantPositionGroup(position, players) {
   heading.append(name);
   const roster = document.createElement("div");
   roster.className = "participant-roster-grid";
-  roster.append(...players.map(renderParticipantCard));
+  roster.append(...players.map((player) => renderParticipantCard(player, round)));
   section.append(heading, roster);
   return section;
 }
 
-function renderParticipantCard(player) {
+function renderParticipantCard(player, round) {
   const card = document.createElement("article");
   card.className = "participant-card";
   const image = document.createElement("img");
@@ -405,7 +603,27 @@ function renderParticipantCard(player) {
     channel.append(label);
   }
   details.append(name, position, channel);
-  card.append(image, details);
+  const channelId = getChzzkChannelId(player.channelUrl);
+  if (Number(round) === currentParticipantRound && !player.position.endsWith("코치") && channelId) {
+    card.dataset.channelId = channelId;
+    const liveStatus = document.createElement("span");
+    liveStatus.className = "participant-live-status";
+    liveStatus.dataset.channelId = channelId;
+    const status = getParticipantLiveStatus(channelId);
+    const labels = {
+      LIVE: "LIVE",
+      OFFLINE: "OFFLINE",
+      UNKNOWN: "확인 불가",
+      STALE: "갱신 지연",
+      CHECKING: "확인 중"
+    };
+    liveStatus.classList.add(`is-${status.toLowerCase()}`);
+    liveStatus.textContent = labels[status];
+    card.classList.add("has-live-status");
+    card.append(image, details, liveStatus);
+  } else {
+    card.append(image, details);
+  }
   return card;
 }
 
@@ -699,5 +917,11 @@ window.addEventListener("hashchange", handleRouteChange);
 updateSchedule();
 initializeParticipantRounds();
 window.setInterval(updateSchedule, 60 * 1000);
+window.setInterval(() => {
+  const participantsView = document.getElementById("participants");
+  if (!participantsView.hidden && Number(participantRoundSelect.value) === currentParticipantRound) {
+    loadParticipantLiveStatuses(true);
+  }
+}, participantLiveStatusRefreshMs);
 lastHandledRoute = getHashRoute();
 showView(lastHandledRoute);

@@ -213,6 +213,9 @@ body {
 .participant-live-legend { display: flex; align-items: center; gap: 7px; color: #69584a; font-size: 13px; font-weight: 700; }
 .participant-live-legend i { width: 11px; height: 11px; border-radius: 50%; background: #d7251c; }
 .participant-live-legend i.is-off { margin-left: 9px; background: #aaa29a; }
+.participant-live-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.participant-multiview-note { color: #80694f; font-size: 12px; font-weight: 700; }
+.participant-live-updated { color: #80694f; font-size: 12px; font-weight: 700; }
 .participant-subheading { margin: 20px 0 12px; font-size: 23px; }
 .participant-empty-state {
   display: flex;
@@ -239,24 +242,38 @@ body {
 .participant-team, .participant-position-group { padding: 14px; border: 1px solid #e6c69b; border-radius: 18px; background: rgba(255, 248, 234, .62); }
 .participant-team-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 0 4px 10px; border-bottom: 1px solid #e9d3b2; }
 .participant-team-heading h4 { margin: 0; color: #642919; font-size: 21px; }
+.participant-multiview-link { flex: 0 0 auto; padding: 7px 12px; border: 1px solid #a5261b; border-radius: 999px; color: #fff8e8; background: #a5261b; font-size: 13px; font-weight: 800; text-decoration: none; }
+.participant-multiview-link:hover { background: #7d1d16; }
+.participant-multiview-link:focus-visible { outline: 3px solid #e5a316; outline-offset: 3px; }
+.participant-multiview-link[hidden] { display: none; }
 .participant-roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
 .participant-roster-grid > .participant-position-group { grid-column: 1 / -1; }
 .participant-roster-grid > .participant-empty-state.is-full-row { grid-column: 1 / -1; }
-.participant-card { display: flex; align-items: center; min-width: 0; max-width: 280px; min-height: 116px; gap: 12px; padding: 10px; border: 1px solid #e5c69d; border-radius: 15px; background: linear-gradient(145deg, #fffaf0, #f8e9d2); box-shadow: 0 3px 7px rgba(88, 52, 25, .1); }
+.participant-card { position: relative; display: flex; align-items: center; min-width: 0; max-width: 280px; min-height: 116px; gap: 12px; padding: 10px; border: 1px solid #e5c69d; border-radius: 15px; background: linear-gradient(145deg, #fffaf0, #f8e9d2); box-shadow: 0 3px 7px rgba(88, 52, 25, .1); }
 .participant-avatar { flex: 0 0 76px; width: 76px; height: 92px; border-radius: 12px; object-fit: cover; background: #e9d7bd; }
 .participant-avatar.is-missing { display: grid; place-items: center; color: #8e6a48; font-size: 28px; font-weight: 900; }
 .participant-card-details { display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; }
 .participant-card-details h5 { max-width: 100%; margin: 0; overflow: hidden; color: #422719; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.participant-card.has-live-status .participant-card-details { padding-top: 24px; }
 .participant-position { display: inline-flex; padding: 2px 8px; border-radius: 99px; color: #77401e; background: #f0dfbd; font-size: 12px; font-weight: 800; }
 .participant-position.is-coach { color: #76560b; background: #f8e8a9; }
 .participant-channel { min-height: 23px; margin-top: 4px; font-size: 12px; font-weight: 800; }
 .participant-channel a { color: #8e2119; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .participant-non-streamer { color: #796d5f; }
+.participant-live-status { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 1px solid rgba(0, 0, 0, .08); border-radius: 999px; background: #f0ece7; font-size: 11px; font-weight: 900; line-height: 1.2; }
+.participant-live-status::before { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: #aaa29a; content: ""; }
+.participant-live-status.is-live { color: #b51f19; background: #fff0ec; }
+.participant-live-status.is-live::before { background: #d7251c; }
+.participant-live-status.is-offline { color: #796d5f; }
+.participant-live-status.is-unknown,
+.participant-live-status.is-stale,
+.participant-live-status.is-checking { color: #80694f; }
 @media (max-width: 640px) {
   .participant-round-controls { justify-content: space-between; }
   .participant-round-controls select { min-width: 0; max-width: 68%; }
   .participant-round-panel { padding: 14px; border-radius: 16px; }
   .participant-round-heading { align-items: flex-start; flex-direction: column; }
+  .participant-live-summary { align-items: flex-start; flex-direction: column; gap: 6px; }
   .participant-ribbon { min-height: 42px; font-size: 18px; }
   .participant-subheading { font-size: 20px; }
   .participant-team, .participant-position-group { padding: 10px; }
