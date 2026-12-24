@@ -2101,6 +2101,8 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 }
 .application-button:hover { transform: translateY(-3px) scale(1.015); filter: brightness(1.08); }
 .application-button:active { transform: translateY(1px) scale(.99); }
+.application-button-closed:hover,
+.application-button-closed:active { transform: none; filter: none; }
 .application-button:focus-visible { outline: 3px solid #e4a84f; outline-offset: 4px; border-radius: 16px; }
 .application-button-icon { width: 34px; height: 34px; flex: 0 0 auto; }
 .application-button-arrow { font-size: 1.05em; line-height: 1; }

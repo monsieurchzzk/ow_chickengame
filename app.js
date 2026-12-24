@@ -28,8 +28,7 @@ function getReferenceTime() {
   return typeof TEST_NOW === "undefined" ? new Date() : TEST_NOW;
 }
 
-function updateScheduleCards(now) {
-  const { current, pastIds } = getScheduleProgress(now);
+function updateScheduleCards({ current, pastIds }) {
   document.querySelectorAll("[data-schedule-stage]").forEach((card) => {
     const stageId = card.dataset.scheduleStage;
     const active = stageId === current?.id;
@@ -52,6 +51,12 @@ function updateScheduleCards(now) {
   });
 }
 
+function updateApplicationButton(current) {
+  const isOpen = current?.id === "application" && !current.upcoming;
+  document.querySelector(".application-button-link").hidden = !isOpen;
+  document.querySelector(".application-button-closed").hidden = isOpen;
+}
+
 function addStatusLabel(card, className, text) {
   const label = document.createElement("span");
   label.className = className;
@@ -68,8 +73,10 @@ function updateApplicationCountdown(now) {
 
 function updateSchedule() {
   const now = getReferenceTime();
-  updateScheduleCards(now);
+  const progress = getScheduleProgress(now);
+  updateScheduleCards(progress);
   updateApplicationCountdown(now);
+  updateApplicationButton(progress.current);
 }
 
 function getHashRoute() {
