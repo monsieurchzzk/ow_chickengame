@@ -1,0 +1,29 @@
+/* =========================
+   기본 설정
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  min-width: 320px;
+
+  font-family: Arial, "Noto Sans KR", sans-serif;
+
+  background-color: #f5ead7;
+  background-image: url("assets/img/home/paper_background_3.png");
+  background-position: center top;
+  background-size: 100% auto;
+  background-repeat: repeat-y;
+  color: #2b2118;
+}
+
