@@ -271,9 +271,278 @@
     <p class="archive-work-status">현재 작업중...</p>
   </section>
   <section class="archive-section page-view" id="records" data-view="records" hidden aria-labelledby="records-title">
-    <div class="section-heading"><span class="section-kicker">TOURNAMENT RECORDS</span><h2 id="records-title">대회 기록</h2><p>회차별 경기 결과와 기록을 모아볼 수 있습니다.</p></div>
-    <div class="archive-panel"><span class="archive-panel-icon">📋</span><div><h3>경기 기록</h3><p>대회가 진행되면 경기 결과와 주요 기록이 이곳에 공개됩니다.</p></div><span class="archive-panel-badge">기록실</span></div>
-    <p class="archive-work-status">현재 작업중...</p>
+    <div class="section-heading">
+      <span class="section-kicker">TOURNAMENT RECORDS</span>
+      <h2 id="records-title">대회 기록</h2>
+      <p>회차별 경기 결과와 기록을 모아볼 수 있습니다.</p>
+    </div>
+
+    <section class="record-panel" aria-label="경기 기록">
+      <header class="record-panel-header">
+        <h3><span aria-hidden="true">🎮</span> 경기 기록</h3>
+        <label class="record-round-select">
+          <span class="sr-only">회차 선택</span>
+          <select id="record-round-select" aria-label="기록 회차 선택">
+            <option value="3">제 3회 치킨게임</option>
+            <option value="2">제 2회 치킨게임</option>
+            <option value="1">제 1회 치킨게임</option>
+          </select>
+        </label>
+      </header>
+
+      <div class="record-content" id="record-content">
+        <div class="record-summary">
+          <div class="record-summary-title">
+            <span class="record-official">OFFICIAL SCRIMS</span>
+            <h4>공식 스크림 일정</h4>
+          </div>
+          <p>제 3회 치킨게임의 공식 스크림 경기 일정입니다.</p>
+          <div class="record-date">
+            <span aria-hidden="true">▣</span>
+            <strong>2026.12.25 — 12.27</strong>
+          </div>
+        </div>
+
+        <div class="record-bracket-scroll" tabindex="0" aria-label="일자별 대진표, 가로 스크롤 가능">
+          <div class="record-bracket">
+            <section class="record-day">
+              <h4><span aria-hidden="true"></span>12.25 (금)</h4>
+              <div class="record-match-list">
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 1</strong><span>21:15 경기 시작</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-green">
+                      <div class="record-team-name" title="콩빈팀"><span>콩빈팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-gray">
+                      <div class="record-team-name" title="섹시마우가울끈불끈"><span>섹시마우가울끈불끈</span></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 2</strong><span>22:30 경기 예정</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-gray">
+                      <div class="record-team-name" title="세티아팀"><span>세티아팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-green">
+                      <div class="record-team-name" title="섹시마우가울끈불끈"><span>섹시마우가울끈불끈</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="record-day">
+              <h4><span aria-hidden="true"></span>12.26 (토)</h4>
+              <div class="record-match-list">
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 3</strong><span>15:30 경기 시작</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-green">
+                      <div class="record-team-name" title="투유팀"><span>투유팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-gray">
+                      <div class="record-team-name" title="콩빈팀"><span>콩빈팀</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <section class="record-day">
+              <h4><span aria-hidden="true"></span>12.27 (일)</h4>
+              <div class="record-match-list">
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 4</strong><span>17:00 경기 예정</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-peach">
+                      <div class="record-team-name" title="세티아팀"><span>세티아팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-peach">
+                      <div class="record-team-name" title="투유팀"><span>투유팀</span></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 5</strong><span>18:15 경기 예정</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-peach">
+                      <div class="record-team-name" title="콩빈팀"><span>콩빈팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-peach">
+                      <div class="record-team-name" title="세티아팀"><span>세티아팀</span></div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="record-match">
+                  <div class="record-match-meta">
+                    <strong>MATCH 6</strong><span>19:30 경기 예정</span>
+                    <em>경기 전</em>
+                  </div>
+                  <div class="record-match-teams">
+                    <div class="record-team record-team-peach">
+                      <div class="record-team-name" title="투유팀"><span>투유팀</span></div>
+                    </div>
+                    <strong class="record-score">0 : 0</strong>
+                    <div class="record-team record-team-gray">
+                      <div class="record-team-name" title="섹시마우가울끈불끈"><span>섹시마우가울끈불끈</span></div>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section class="record-stage record-stage-qualifier" aria-labelledby="record-qualifier-title">
+          <header class="record-stage-header">
+            <div>
+              <span>TOURNAMENT QUALIFIER</span>
+              <h4 id="record-qualifier-title">예선 대진표</h4>
+            </div>
+            <div class="record-date">
+              <span aria-hidden="true">▣</span>
+              <strong>2026.12.30 (수)</strong>
+            </div>
+          </header>
+          <div class="record-stage-grid">
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>예선 MATCH 1</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="세티아팀">
+                  <div class="record-team-name" title="세티아팀"><span>세티아팀</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="콩빈팀">
+                  <div class="record-team-name" title="콩빈팀"><span>콩빈팀</span></div>
+                </div>
+              </div>
+            </article>
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>예선 MATCH 2</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="섹시마우가울끈불끈">
+                  <div class="record-team-name" title="섹시마우가울끈불끈"><span>섹시마우가울끈불끈</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="투유팀">
+                  <div class="record-team-name" title="투유팀"><span>투유팀</span></div>
+                </div>
+              </div>
+            </article>
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>승자조 본선 MATCH 3</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="record-stage record-stage-finals" aria-labelledby="record-finals-title">
+          <header class="record-stage-header">
+            <div>
+              <span>TOURNAMENT FINALS</span>
+              <h4 id="record-finals-title">본선 대진표</h4>
+            </div>
+            <div class="record-date">
+              <span aria-hidden="true">▣</span>
+              <strong>2026.12.31 (목)</strong>
+            </div>
+          </header>
+          <div class="record-stage-grid">
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>패자조 본선 MATCH 4</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+              </div>
+            </article>
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>패자조 결승 MATCH 5</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+              </div>
+            </article>
+            <article class="record-match">
+              <div class="record-match-meta">
+                <strong>최종 결승 MATCH 6</strong><span>TBD 경기 예정</span>
+                <em>일정 조율</em>
+              </div>
+              <div class="record-match-teams">
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+                <strong class="record-score">0 : 0</strong>
+                <div class="record-team" data-team="TBD">
+                  <div class="record-team-name" title="TBD"><span>TBD</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+      <div class="record-data-empty" id="record-data-empty" hidden aria-live="polite">
+        <span aria-hidden="true">📋</span>
+        <p>공식 사이트와 데이터 관리 전 회차임으로 데이터가 존재하지 않습니다.</p>
+      </div>
+    </section>
   </section>
   <section class="archive-section page-view" id="participants" data-view="participants" hidden aria-labelledby="participants-title">
     <div class="section-heading"><span class="section-kicker">CHICKEN GAME PARTICIPANTS</span><h2 id="participants-title">참가자</h2><p>회차별 참가 팀과 선수 정보를 확인하고 방송 채널로 이동할 수 있습니다.</p></div>
