@@ -181,6 +181,7 @@ function showView(route) {
   pageViews.forEach((section) => {
     section.hidden = !section.dataset.view.split(/\s+/).includes(currentView);
   });
+  window.requestAnimationFrame(updateParticipantTeamNameMarquees);
   viewLinks.forEach((link) => {
     const active = link.dataset.viewLink === currentView;
     link.classList.toggle("active", active);
@@ -459,6 +460,37 @@ function getParticipantLiveStatus(channelId) {
   return record.status;
 }
 
+function updateParticipantTeamNameMarquees() {
+  const isMobile = window.matchMedia("(max-width: 640px)").matches;
+  const headings = [...participantRoundContent.querySelectorAll(".participant-team-name-heading")];
+  if (participantTeamNameResizeObserver) {
+    const currentHeadings = new Set(headings);
+    participantTeamNameObservedHeadings.forEach((heading) => {
+      if (currentHeadings.has(heading)) return;
+      participantTeamNameResizeObserver.unobserve(heading);
+      participantTeamNameObservedHeadings.delete(heading);
+    });
+    headings.forEach((heading) => {
+      if (participantTeamNameObservedHeadings.has(heading)) return;
+      participantTeamNameResizeObserver.observe(heading);
+      participantTeamNameObservedHeadings.add(heading);
+    });
+  }
+  headings.forEach((heading) => {
+    const text = heading.querySelector(".participant-team-name-text");
+    const isOverflowing = isMobile && heading.clientWidth > 0 && text.getBoundingClientRect().width > heading.clientWidth;
+    heading.classList.toggle("is-overflowing", isOverflowing);
+  });
+}
+
+const participantTeamNameResizeObserver = typeof ResizeObserver === "undefined"
+  ? null
+  : new ResizeObserver(updateParticipantTeamNameMarquees);
+const participantTeamNameObservedHeadings = new Set();
+
+window.addEventListener("resize", updateParticipantTeamNameMarquees);
+document.fonts?.ready.then(updateParticipantTeamNameMarquees);
+
 function updateParticipantLiveStatusUI() {
   participantRoundContent.querySelectorAll(".participant-live-status[data-channel-id]").forEach((badge) => {
     const status = getParticipantLiveStatus(badge.dataset.channelId);
@@ -488,13 +520,14 @@ function updateParticipantLiveStatusUI() {
       return;
     }
 
-    const teamName = team.querySelector(".participant-team-heading h4").textContent;
+    const teamName = team.querySelector(".participant-team-heading h4").dataset.teamName;
     multiviewLink.href = `https://mul.live/${channelIds.join("/")}`;
     multiviewLink.textContent = `멀티뷰 보기 (${channelIds.length}) ↗`;
     multiviewLink.setAttribute("aria-label", `${teamName} 팀 LIVE 방송 ${channelIds.length}개 멀티뷰로 보기`);
     multiviewLink.hidden = false;
   });
 
+  window.requestAnimationFrame(updateParticipantTeamNameMarquees);
   const updatedLabel = participantRoundContent.querySelector("[data-live-status-updated]");
   if (!updatedLabel) return;
   const latestRecord = [...participantLiveStatuses.values()]
@@ -515,12 +548,62 @@ function renderParticipantTeam(team) {
   section.className = "participant-team";
   const heading = document.createElement("div");
   heading.className = "participant-team-heading";
+  const identity = document.createElement("div");
+  identity.className = "participant-team-identity";
+  const isSexyMaugaTeam = team.name.includes("비글명수") || team.name.includes("섹시마우가울끈불끈");
+  const teamLogoSrc = "assets/3rd/team_logo/섹시마우가울끈불끈.png";
+  if (isSexyMaugaTeam) {
+    identity.classList.add("has-team-logo");
+    const logo = document.createElement("img");
+    logo.className = "participant-team-heading-logo";
+    logo.src = teamLogoSrc;
+    logo.alt = "";
+    logo.setAttribute("aria-hidden", "true");
+    identity.append(logo);
+  }
   const name = document.createElement("h4");
-  name.textContent = team.name;
-  heading.append(name);
+  const teamName = isSexyMaugaTeam ? "섹시마우가울끈불끈" : team.name;
+  name.dataset.teamName = teamName;
+  if (isSexyMaugaTeam) {
+    name.classList.add("participant-team-name-heading");
+    name.setAttribute("aria-label", teamName);
+    const track = document.createElement("span");
+    track.className = "participant-team-name-track";
+    const segment = document.createElement("span");
+    segment.className = "participant-team-name-segment";
+    const text = document.createElement("span");
+    text.className = "participant-team-name-text";
+    text.textContent = teamName;
+    segment.append(text);
+    const copy = document.createElement("span");
+    copy.className = "participant-team-name-segment participant-team-name-copy";
+    copy.setAttribute("aria-hidden", "true");
+    const copyText = document.createElement("span");
+    copyText.textContent = teamName;
+    copy.append(copyText);
+    track.append(segment, copy);
+    name.append(track);
+  } else {
+    name.textContent = teamName;
+  }
+  identity.append(name);
+  heading.append(identity);
+
+  const body = document.createElement("div");
+  body.className = "participant-team-body";
+  if (isSexyMaugaTeam) {
+    body.classList.add("has-team-logo");
+    const logo = document.createElement("img");
+    logo.className = "participant-team-logo-watermark";
+    logo.src = teamLogoSrc;
+    logo.alt = "";
+    logo.setAttribute("aria-hidden", "true");
+    body.append(logo);
+  }
   const roster = document.createElement("div");
   roster.className = "participant-roster-grid";
   roster.append(...team.players.map((player) => renderParticipantCard(player, team.round)));
+  body.append(roster);
   if (Number(team.round) === currentParticipantRound) {
     const multiviewLink = document.createElement("a");
     multiviewLink.className = "participant-multiview-link";
@@ -529,7 +612,8 @@ function renderParticipantTeam(team) {
     multiviewLink.hidden = true;
     heading.append(multiviewLink);
   }
-  section.append(heading, roster);
+  section.append(heading, body);
+  window.requestAnimationFrame(updateParticipantTeamNameMarquees);
   return section;
 }
 
