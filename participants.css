@@ -70,7 +70,7 @@
 .participant-team-name-copy { display: none; }
 .participant-team-body { min-width: 0; }
 .participant-team-body.has-team-logo { --team-logo-visible-width: clamp(140px, 16vw, 180px); position: relative; }
-.participant-team-logo-watermark { position: absolute; z-index: 0; top: 50%; left: 0; width: 260px; height: auto; transform: translateY(-50%); opacity: .55; pointer-events: none; object-fit: contain; }
+.participant-team-logo-watermark { position: absolute; z-index: 0; top: 50%; left: 0; width: 250px; height: auto; transform: translateY(-50%); opacity: .55; pointer-events: none; object-fit: contain; }
 .participant-multiview-link { flex: 0 0 auto; padding: 7px 12px; border: 1px solid #a5261b; border-radius: 999px; color: #fff8e8; background: #a5261b; font-size: 13px; font-weight: 800; text-decoration: none; }
 .participant-multiview-link:hover { background: #7d1d16; }
 .participant-multiview-link:focus-visible { outline: 3px solid #e5a316; outline-offset: 3px; }
