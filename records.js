@@ -14,7 +14,9 @@ function updateRecordTeamNames() {
   document.querySelectorAll(".record-team-name").forEach((name) => {
     const text = name.querySelector("span");
     if (!text) return;
-    name.classList.toggle("is-long", text.scrollWidth > name.clientWidth);
+    const styles = getComputedStyle(name);
+    const contentWidth = name.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
+    name.classList.toggle("is-long", text.scrollWidth > contentWidth);
   });
 }
 

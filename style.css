@@ -1104,7 +1104,7 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 }
 .record-pick-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 .record-pick-team {
@@ -1125,18 +1125,27 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 }
 .record-pick-row {
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-columns: 1fr;
   align-items: center;
-  gap: 6px;
-  min-height: 27px;
-  border-top: 1px solid #f2ecdf;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-right: 1px solid #f2ecdf;
   color: #705d4a;
   font-size: 11px;
+  text-align: center;
 }
-.record-pick-row:first-of-type { border-top: 0; }
+.record-pick-row:last-child { border-right: 0; }
 .record-pick-row b {
   color: #9c8060;
   font-size: 10px;
+}
+.record-pick-rows {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
 }
 .record-pick-heroes {
   display: flex;
@@ -1331,8 +1340,7 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   .record-stage-header {
     align-items: flex-start;
   }
-  .record-stage-grid,
-  .record-pick-list {
+  .record-stage-grid {
     grid-template-columns: 1fr;
   }
   .record-set-toolbar {
@@ -1348,25 +1356,6 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   }
   .record-pick-team {
     padding: 9px;
-  }
-  .record-pick-rows {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(54px, 1fr));
-    gap: 5px;
-  }
-  .record-pick-row {
-    grid-template-columns: 1fr;
-    align-content: center;
-    justify-items: center;
-    gap: 3px;
-    min-height: 48px;
-    padding: 4px 2px;
-    border-top: 0;
-    border-right: 1px solid #f2ecdf;
-    text-align: center;
-  }
-  .record-pick-row:last-child {
-    border-right: 0;
   }
 }
 
