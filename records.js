@@ -213,6 +213,13 @@ function makePickTeam(teamName, side) {
 
   const heading = makeElement("strong");
   heading.dataset.teamName = "";
+  heading.append(makeElement("span", "record-pick-team-name"));
+  const winStamp = document.createElement("img");
+  winStamp.className = "record-win-stamp";
+  winStamp.src = "assets/img/records/win_stamp.png";
+  winStamp.alt = "세트 승리";
+  winStamp.hidden = true;
+  heading.append(winStamp);
   section.append(heading);
 
   const rows = makeElement("div", "record-pick-rows");
@@ -231,7 +238,7 @@ function updatePickTeamName(section, teamName) {
   const name = teamName || "TBD";
   const heading = section.querySelector("[data-team-name]");
   if (!heading) return;
-  heading.textContent = name;
+  heading.querySelector(".record-pick-team-name").textContent = name;
   heading.title = name;
 }
 
@@ -305,9 +312,12 @@ function updateMatchDetails(match, sheet, matchNumber) {
   match.querySelectorAll(".record-set-panel").forEach((panel, index) => {
     const setNumber = index + 1;
     const map = valueAt(sheet, `${setNumber}세트 맵`, matchNumber);
+    const winnerTeam = valueAt(sheet, `${setNumber}세트 승리팀`, matchNumber);
     const pickTeams = panel.querySelectorAll(".record-pick-team");
     pickTeams.forEach((team, teamIndex) => {
-      updatePickTeamName(team, teamNames[teamIndex]);
+      const teamName = teamNames[teamIndex];
+      updatePickTeamName(team, teamName);
+      team.querySelector(".record-win-stamp").hidden = !winnerTeam || winnerTeam !== teamName || teamName === "TBD";
     });
     panel.querySelector(".record-map-value").textContent = map || "TBD";
     renderHeroList(

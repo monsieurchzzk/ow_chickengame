@@ -1115,13 +1115,32 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   background: #fffdf8;
 }
 .record-pick-team > strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0;
   margin-bottom: 7px;
   overflow: hidden;
   color: #4b3020;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.record-pick-team-name {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.record-win-stamp {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: contain;
+  transform: translate(-3px, -2px);
+}
+.record-win-stamp[hidden] {
+  display: none;
 }
 .record-pick-row {
   display: grid;
