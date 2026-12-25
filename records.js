@@ -7,6 +7,7 @@ const recordSheets = {
   finals: "828019608"
 };
 const groupNames = ["A", "B", "C", "D", "E"];
+const heroImageNameAliases = new Map([["솔저", "솔져"]]);
 let recordDataReady = false;
 
 function updateRecordTeamNames() {
@@ -163,7 +164,8 @@ function makeVideoControl(value) {
 function makeHeroImage(heroName, showName = false) {
   const item = makeElement("span", showName ? "record-hero record-hero-named" : "record-hero");
   const image = document.createElement("img");
-  const imagePath = `assets/img/heroes/${encodeURIComponent(heroName)}`;
+  const imageName = heroImageNameAliases.get(heroName) || heroName;
+  const imagePath = `assets/img/heroes/${encodeURIComponent(imageName)}`;
   image.src = `${imagePath}.png`;
   image.alt = "";
   image.title = heroName;
@@ -182,7 +184,7 @@ function makeHeroImage(heroName, showName = false) {
 }
 
 function splitHeroNames(value) {
-  return value.split(/[,，、/|+\n]/).map((name) => name.trim()).filter(Boolean);
+  return value.split(/[\s,，、\/|+]+/).map((name) => name.trim()).filter(Boolean);
 }
 
 function renderHeroList(container, heroes, showNames = false) {
