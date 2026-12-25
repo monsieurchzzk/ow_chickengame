@@ -24,6 +24,7 @@ const participantTeamNameObservedHeadings = new Set();
 const participantTeamNameResizeObserver = typeof ResizeObserver === "undefined"
   ? null
   : new ResizeObserver(updateParticipantTeamNameMarquees);
+const recordPlayerPositions = ["탱커", "딜러1", "딜러2", "힐러1", "힐러2"];
 
 function renderParticipantRound(roundNumber) {
   const selected = participantRounds.find((round) => round.round === roundNumber) || participantRounds[0];
@@ -232,6 +233,18 @@ function loadParticipantData() {
     });
   }
   return participantLoadPromise;
+}
+
+export async function getRecordParticipantTeams() {
+  await loadParticipantData();
+  return participantTeams
+    .filter((team) => team.round === currentParticipantRound)
+    .map((team) => ({
+      name: team.name,
+      players: recordPlayerPositions
+        .map((position) => team.players.find((player) => player.position.startsWith(`${position}(`)))
+        .filter(Boolean)
+    }));
 }
 
 function fetchParticipantLiveStatusTable() {
@@ -509,11 +522,9 @@ function renderParticipantPositionGroup(position, players, round) {
   return section;
 }
 
-function renderParticipantCard(player, round) {
-  const card = document.createElement("article");
-  card.className = "participant-card";
+export function createParticipantAvatar(player, className = "participant-avatar") {
   const image = document.createElement("img");
-  image.className = "participant-avatar";
+  image.className = className;
   image.alt = `${player.name} 이미지`;
   const imagePaths = [
     ...["png", "jpg", "jpeg", "webp"].map((extension) => `assets/members/${encodeURIComponent(player.name)}.${extension}`),
@@ -523,7 +534,7 @@ function renderParticipantCard(player, round) {
   const tryNextImage = () => {
     if (imageIndex >= imagePaths.length) {
       const fallback = document.createElement("span");
-      fallback.className = "participant-avatar is-missing";
+      fallback.className = `${className} is-missing`;
       fallback.setAttribute("aria-label", `${player.name} 이미지 없음`);
       fallback.textContent = player.name.slice(0, 1);
       image.replaceWith(fallback);
@@ -534,6 +545,13 @@ function renderParticipantCard(player, round) {
   };
   image.addEventListener("error", tryNextImage);
   tryNextImage();
+  return image;
+}
+
+function renderParticipantCard(player, round) {
+  const card = document.createElement("article");
+  card.className = "participant-card";
+  const image = createParticipantAvatar(player);
   const details = document.createElement("div");
   details.className = "participant-card-details";
   const name = document.createElement("h5");

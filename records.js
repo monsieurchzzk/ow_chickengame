@@ -1,4 +1,5 @@
 import { fetchGoogleSheetTable } from "./sheets.js";
+import { createParticipantAvatar, getRecordParticipantTeams } from "./participants.js";
 
 const spreadsheetId = "1_2v7vdPAqViODvo0jXX2S3H_EV9aV9L_B6Eg0d3IcH0";
 const recordSheets = {
@@ -9,6 +10,7 @@ const recordSheets = {
 const groupNames = ["A", "B", "C", "D", "E"];
 const heroImageNameAliases = new Map([["솔저", "솔져"]]);
 let recordDataReady = false;
+let recordPlayerTooltipId = 0;
 
 function updateRecordTeamNames() {
   document.querySelectorAll(".record-team-name").forEach((name) => {
@@ -226,7 +228,15 @@ function makePickTeam(teamName, side) {
   groupNames.forEach((groupName, index) => {
     const row = makeElement("div", "record-pick-row");
     row.dataset.groupIndex = String(index);
-    row.append(makeElement("b", "", `${groupName}그룹`), makeElement("span", "record-pick-heroes", "TBD"));
+    const group = makeElement("span", "record-pick-group");
+    const groupLabel = makeElement("button", "record-pick-group-label", `${groupName}그룹`);
+    groupLabel.type = "button";
+    const tooltip = makeElement("span", "record-player-tooltip");
+    tooltip.id = `record-player-tooltip-${++recordPlayerTooltipId}`;
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.hidden = true;
+    group.append(groupLabel, tooltip);
+    row.append(group, makeElement("span", "record-pick-heroes", "TBD"));
     rows.append(row);
   });
   section.append(rows);
@@ -306,7 +316,29 @@ function updateMatchVideoLink(match, sheet, matchNumber) {
   if (currentControl) currentControl.replaceWith(makeVideoControl(videoUrl));
 }
 
-function updateMatchDetails(match, sheet, matchNumber) {
+function updatePickRowPlayer(row, player) {
+  const groupLabel = row.querySelector(".record-pick-group-label");
+  const tooltip = row.querySelector(".record-player-tooltip");
+  if (!groupLabel || !tooltip) return;
+  if (!player) {
+    tooltip.replaceChildren();
+    tooltip.hidden = true;
+    groupLabel.removeAttribute("aria-describedby");
+    return;
+  }
+
+  const profile = createParticipantAvatar(player, "record-player-profile");
+  profile.alt = `${player.name} 프로필`;
+  tooltip.replaceChildren(profile, makeElement("span", "record-player-name", player.name));
+  tooltip.hidden = false;
+  groupLabel.setAttribute("aria-describedby", tooltip.id);
+}
+
+function normalizeTeamName(name) {
+  return String(name || "").normalize("NFC").replace(/\s+/g, "");
+}
+
+function updateMatchDetails(match, sheet, matchNumber, participantTeams) {
   const teamNames = [...match.querySelectorAll(".record-team-name span")].map((name) => name.textContent.trim() || "TBD");
   updateMatchVideoLink(match, sheet, matchNumber);
   match.querySelectorAll(".record-set-panel").forEach((panel, index) => {
@@ -318,6 +350,10 @@ function updateMatchDetails(match, sheet, matchNumber) {
       const teamName = teamNames[teamIndex];
       updatePickTeamName(team, teamName);
       team.querySelector(".record-win-stamp").hidden = !winnerTeam || winnerTeam !== teamName || teamName === "TBD";
+      const participantTeam = participantTeams.find((item) => normalizeTeamName(item.name) === normalizeTeamName(teamName));
+      team.querySelectorAll(".record-pick-row").forEach((row, groupIndex) => {
+        updatePickRowPlayer(row, participantTeam?.players[groupIndex]);
+      });
     });
     panel.querySelector(".record-map-value").textContent = map || "TBD";
     renderHeroList(
@@ -390,8 +426,14 @@ async function loadRecordData() {
 
     recordDataReady = true;
     refreshRecordLayout();
+    let participantTeams = [];
+    try {
+      participantTeams = await getRecordParticipantTeams();
+    } catch (error) {
+      console.error("경기 선수 프로필 정보를 불러오지 못했습니다.", error);
+    }
     document.querySelectorAll(".record-match").forEach((match) => {
-      updateMatchDetails(match, sheets[getSheetForMatch(match)], getSheetMatchNumber(match));
+      updateMatchDetails(match, sheets[getSheetForMatch(match)], getSheetMatchNumber(match), participantTeams);
     });
     if (status) status.hidden = true;
   } catch (error) {
