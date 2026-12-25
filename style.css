@@ -1010,6 +1010,10 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   text-align: center;
   white-space: nowrap;
 }
+.record-match-meta em[data-status="before"] {
+  color: #1f4e79;
+  background: #dceeff;
+}
 .record-match-teams {
   display: grid;
   grid-template-columns: minmax(70px, 1fr) 62px minmax(70px, 1fr);

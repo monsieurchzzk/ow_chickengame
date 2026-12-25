@@ -84,6 +84,11 @@ function getSheetForMatch(match) {
   return "scrims";
 }
 
+function updateMatchStatusStyle(status) {
+  if (status.textContent.trim() === "경기 전") status.dataset.status = "before";
+  else status.removeAttribute("data-status");
+}
+
 function setTeamName(team, name, side) {
   const teamName = name || "TBD";
   const nameElement = team.querySelector(".record-team-name");
@@ -118,6 +123,7 @@ function applyMatchResult(match, sheet, matchNumber) {
   const status = match.querySelector(".record-match-meta em");
   if (status) {
     status.textContent = Math.max(scoreA, scoreB) >= setsToWin ? "경기 완료" : "경기 중";
+    updateMatchStatusStyle(status);
   }
 }
 
@@ -385,6 +391,7 @@ function showRecordError(error) {
 
 export function refreshRecordLayout() {
   updateRecordTeamColors();
+  document.querySelectorAll(".record-match-meta em").forEach(updateMatchStatusStyle);
   if (recordDataReady) {
     document.querySelectorAll(".record-match").forEach((match) => {
       initializeRecordMatchDetails(match, match.dataset.setCount);
