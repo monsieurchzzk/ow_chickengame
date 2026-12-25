@@ -154,12 +154,12 @@ function parseRoundThreeParticipantTable(table, channelsByPlayerName) {
   }
 
   const rows = table.rows.map((row) => (row.c || []).map((cell) => String(cell?.f ?? cell?.v ?? "").trim()));
-  const [header, ...participantRows] = rows;
-  if (header?.[0] !== "팀명") {
-    throw new Error("제3회 참가자 시트의 첫 행에 '팀명' 열이 없습니다.");
+  const teamNameRowIndex = rows.findIndex((row) => row[0] === "팀명");
+  if (teamNameRowIndex < 0) {
+    throw new Error("제3회 참가자 시트에서 '팀명' 행을 찾을 수 없습니다.");
   }
 
-  const teams = header
+  const teams = rows[teamNameRowIndex]
     .map((name, columnIndex) => ({ name, columnIndex }))
     .filter(({ name, columnIndex }) => columnIndex > 0 && name);
   if (!teams.length) {
@@ -172,9 +172,10 @@ function parseRoundThreeParticipantTable(table, channelsByPlayerName) {
     players: []
   }));
 
-  participantRows.forEach((row) => {
+  rows.forEach((row, rowIndex) => {
+    if (rowIndex === teamNameRowIndex) return;
     const position = row[0] || "";
-    if (!position) return;
+    if (!position || position === "가팀명") return;
 
     teams.forEach(({ columnIndex }, teamIndex) => {
       const name = row[columnIndex] || "";
