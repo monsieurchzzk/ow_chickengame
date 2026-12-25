@@ -99,6 +99,23 @@ function applyMatchTeams(match, sheet, matchNumber) {
   setTeamName(teams[1], names[1]?.trim(), "B");
 }
 
+function applyMatchResult(match, sheet, matchNumber) {
+  const result = valueAt(sheet, "결과", matchNumber).match(/^\s*(\d+)\s*[:：]\s*(\d+)\s*$/);
+  if (!result) return;
+
+  const scoreA = Number(result[1]);
+  const scoreB = Number(result[2]);
+  const score = match.querySelector(".record-score");
+  if (score) score.textContent = `${scoreA} : ${scoreB}`;
+  if (scoreA === 0 && scoreB === 0) return;
+
+  const setsToWin = Math.ceil((Number(match.dataset.setCount) || 3) / 2);
+  const status = match.querySelector(".record-match-meta em");
+  if (status) {
+    status.textContent = Math.max(scoreA, scoreB) >= setsToWin ? "경기 완료" : "경기 중";
+  }
+}
+
 function getSetCount(sheet) {
   return Math.max(2, ...[...sheet.valuesByLabel.keys()].map((label) => {
     return Number((label.match(/^(\d+)세트/) || [])[1]) || 0;
@@ -112,16 +129,53 @@ function makeElement(tagName, className, text) {
   return element;
 }
 
+function makeVideoControl(value) {
+  const videoUrl = value.trim();
+  if (!videoUrl) {
+    const button = makeElement("button", "record-video-link", "경기 영상 링크 TBD");
+    button.type = "button";
+    button.disabled = true;
+    return button;
+  }
+
+  let url;
+  try {
+    url = new URL(videoUrl);
+  } catch {
+    url = null;
+  }
+
+  if (!url || !["http:", "https:"].includes(url.protocol)) {
+    const button = makeElement("button", "record-video-link", "영상 링크 확인 필요");
+    button.type = "button";
+    button.disabled = true;
+    button.title = "스프레드시트의 영상 URL이 올바르지 않습니다.";
+    return button;
+  }
+
+  const link = makeElement("a", "record-video-link", "경기 영상 바로가기 ↗");
+  link.href = url.href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
+}
+
 function makeHeroImage(heroName, showName = false) {
   const item = makeElement("span", showName ? "record-hero record-hero-named" : "record-hero");
   const image = document.createElement("img");
-  image.src = `assets/img/heroes/${encodeURIComponent(heroName)}.png`;
+  const imagePath = `assets/img/heroes/${encodeURIComponent(heroName)}`;
+  image.src = `${imagePath}.png`;
   image.alt = "";
   image.title = heroName;
   image.addEventListener("error", () => {
+    if (image.dataset.webpFallback !== "true") {
+      image.dataset.webpFallback = "true";
+      image.src = `${imagePath}.webp`;
+      return;
+    }
     image.remove();
     item.append(makeElement("span", "record-hero-fallback", heroName));
-  }, { once: true });
+  });
   item.append(image);
   if (showName) item.append(makeElement("span", "", heroName));
   return item;
@@ -165,16 +219,16 @@ function makePickTeam(teamName, side) {
     rows.append(row);
   });
   section.append(rows);
-  updatePickTeamName(section, teamName, side);
+  updatePickTeamName(section, teamName);
   return section;
 }
 
-function updatePickTeamName(section, teamName, side) {
+function updatePickTeamName(section, teamName) {
   const name = teamName || "TBD";
   const heading = section.querySelector("[data-team-name]");
   if (!heading) return;
-  heading.textContent = `${side}팀 · ${name}`;
-  heading.title = `${side}팀 · ${name}`;
+  heading.textContent = name;
+  heading.title = name;
 }
 
 function initializeRecordMatchDetails(match, setCount) {
@@ -183,7 +237,6 @@ function initializeRecordMatchDetails(match, setCount) {
   const teamA = getRecordTeamName(match, 0);
   const teamB = getRecordTeamName(match, 1);
   const numberOfSets = Math.min(5, Math.max(2, Number(setCount) || 3));
-  const videoUrl = match.dataset.videoUrl || "";
   const details = makeElement("details", "record-match-details");
   const summary = makeElement("summary", "", "매치 세부사항");
   const content = makeElement("div", "record-match-detail-content");
@@ -228,33 +281,30 @@ function initializeRecordMatchDetails(match, setCount) {
     setPanels.append(panel);
   }
 
-  if (videoUrl) {
-    const videoLink = makeElement("a", "record-video-link", "경기 영상 바로가기 ↗");
-    videoLink.href = videoUrl;
-    videoLink.target = "_blank";
-    videoLink.rel = "noopener noreferrer";
-    toolbar.append(setTabs, videoLink);
-  } else {
-    const videoButton = makeElement("button", "record-video-link", "경기 영상 링크 TBD");
-    videoButton.type = "button";
-    videoButton.disabled = true;
-    toolbar.append(setTabs, videoButton);
-  }
+  toolbar.append(setTabs, makeVideoControl(match.dataset.videoUrl || ""));
 
   content.append(toolbar, setPanels);
   details.append(summary, content);
   match.append(details);
 }
 
+function updateMatchVideoLink(match, sheet, matchNumber) {
+  const videoUrl = valueAt(sheet, "영상 URL", matchNumber);
+  match.dataset.videoUrl = videoUrl;
+  const currentControl = match.querySelector(".record-video-link");
+  if (currentControl) currentControl.replaceWith(makeVideoControl(videoUrl));
+}
+
 function updateMatchDetails(match, sheet, matchNumber) {
   const teamNames = [...match.querySelectorAll(".record-team-name span")].map((name) => name.textContent.trim() || "TBD");
-  match.querySelectorAll(".record-pick-team").forEach((team, index) => {
-    updatePickTeamName(team, teamNames[index], index === 0 ? "A" : "B");
-  });
-
+  updateMatchVideoLink(match, sheet, matchNumber);
   match.querySelectorAll(".record-set-panel").forEach((panel, index) => {
     const setNumber = index + 1;
     const map = valueAt(sheet, `${setNumber}세트 맵`, matchNumber);
+    const pickTeams = panel.querySelectorAll(".record-pick-team");
+    pickTeams.forEach((team, teamIndex) => {
+      updatePickTeamName(team, teamNames[teamIndex]);
+    });
     panel.querySelector(".record-map-value").textContent = map || "TBD";
     renderHeroList(
       panel.querySelector(".record-ban-heroes"),
@@ -265,7 +315,7 @@ function updateMatchDetails(match, sheet, matchNumber) {
     ["A", "B"].forEach((side, teamIndex) => {
       const label = `${setNumber}세트 ${side}팀 조합 (포지션 별 사용 영웅 표기)`;
       const composition = parseComposition(valueAt(sheet, label, matchNumber));
-      const team = panel.querySelectorAll(".record-pick-team")[teamIndex];
+      const team = pickTeams[teamIndex];
       team.querySelectorAll(".record-pick-row").forEach((row) => {
         const groupIndex = Number(row.dataset.groupIndex);
         renderHeroList(row.querySelector(".record-pick-heroes"), composition[groupIndex]);
@@ -321,6 +371,7 @@ async function loadRecordData() {
       if (!matchNumber) return;
       applyMatchTeams(match, sheet, matchNumber);
       match.dataset.setCount = String(getSetCount(sheet));
+      applyMatchResult(match, sheet, matchNumber);
     });
 
     recordDataReady = true;
