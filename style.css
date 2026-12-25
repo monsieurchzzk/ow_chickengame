@@ -865,6 +865,13 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 }
 .record-data-empty[hidden] { display: none; }
 .record-data-empty span { font-size: 28px; }
+.record-data-status {
+  margin: 0 0 12px;
+  color: #805523;
+  font-size: 12px;
+  font-weight: 800;
+}
+.record-data-status[hidden] { display: none; }
 .record-data-empty p {
   max-width: 620px;
   margin: 0;
@@ -1023,6 +1030,9 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 .record-team[data-team="투유팀"] { background: #fde9b8; }
 .record-team[data-team="세티아팀"] { background: #dcebd2; }
 .record-team[data-team="섹시마우가울끈불끈"] { background: #f1ddea; }
+.record-team[data-team="다콩탓"] { background: #d5eee9; }
+.record-team[data-team="에임빼면시체"] { background: #e4def5; }
+.record-team[data-team="금만서커스단"] { background: #f8dfca; }
 .record-team[data-team="TBD"] { background: #edf0f2; }
 .record-match-details {
   margin-top: 9px;
@@ -1056,14 +1066,41 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   color: #5c3822;
   font-size: 11px;
 }
-.record-match-bans span,
-.record-match-map span {
+.record-match-bans > span,
+.record-match-map > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 7px 9px;
   border: 1px solid #e8dfd0;
   border-radius: 7px;
   background: #fbf7ef;
   font-weight: 800;
   text-align: center;
+}
+.record-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.record-hero img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.record-hero-named > span {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.record-hero-separator {
+  color: #9c8060;
+}
+.record-hero-fallback {
+  font-size: 11px;
 }
 .record-pick-list {
   display: grid;
@@ -1100,6 +1137,17 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
 .record-pick-row b {
   color: #9c8060;
   font-size: 10px;
+}
+.record-pick-heroes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 28px;
+}
+.record-pick-heroes .record-hero img {
+  width: 25px;
+  height: 25px;
 }
 .record-set-toolbar {
   display: flex;
