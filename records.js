@@ -8,7 +8,12 @@ const recordSheets = {
   finals: "828019608"
 };
 const groupNames = ["A", "B", "C", "D", "E"];
-const heroImageNameAliases = new Map([["솔저", "솔져"]]);
+const heroImageNameAliases = new Map([
+  ["솔저", "솔져"],
+  ["솔져", "솔져"],
+  ["벤처", "벤쳐"],
+  ["벤쳐", "벤쳐"]
+]);
 let recordDataReady = false;
 let recordPlayerTooltipId = 0;
 
