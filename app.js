@@ -40,13 +40,23 @@ function updateScheduleCards({ current, pastIds }) {
     else card.removeAttribute("aria-current");
 
     card.querySelector(".schedule-current-label, .schedule-past-label")?.remove();
-    if (past) {
+    if (past && stageId !== "scrim") {
       addStatusLabel(card, "schedule-past-label", "완료");
     } else if (active) {
       const label = current.upcoming
         ? "다음 일정"
         : current.id === "application" ? "모집 진행" : "현재 일정";
       addStatusLabel(card, "schedule-current-label", label);
+    }
+
+    if (stageId === "scrim") {
+      const link = card.querySelector(".schedule-scrim-link");
+      if (link) {
+        const arrow = document.createElement("span");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        link.replaceChildren(document.createTextNode(past ? "결과 바로가기 " : "대진표 바로가기 "), arrow);
+      }
     }
   });
 }

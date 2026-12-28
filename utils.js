@@ -158,6 +158,7 @@ export function getScheduleProgress(now = new Date()) {
     { id: "roster", start: seoulTimestamp(12, 15, 23, 59, 59) + 1000, end: seoulTimestamp(12, 20, 19, 30) },
     { id: "draft", start: seoulTimestamp(12, 20, 19, 30), end: seoulTimestamp(12, 21) },
     { id: "practice", start: seoulTimestamp(12, 20), end: seoulTimestamp(12, 30) },
+    { id: "scrim", start: seoulTimestamp(12, 25, 21, 15), end: seoulTimestamp(12, 28) },
     { id: "tournament", start: seoulTimestamp(12, 30, 19), end: seoulTimestamp(12, 31, 23, 59, 59) + 1000 }
   ];
   const currentTime = now.getTime();
