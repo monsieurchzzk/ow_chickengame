@@ -78,6 +78,13 @@ function valueAt(sheet, label, matchNumber) {
   return column === undefined ? "" : row?.[column]?.trim() || "";
 }
 
+function hasSetData(sheet, setNumber, matchNumber) {
+  const prefix = `${setNumber}세트`;
+  return [...sheet.valuesByLabel.keys()].some((label) => {
+    return label.startsWith(prefix) && Boolean(valueAt(sheet, label, matchNumber));
+  });
+}
+
 function getSheetMatchNumber(match) {
   const label = match.querySelector(".record-match-meta strong")?.textContent || "";
   return Number((label.match(/MATCH\s*(\d+)/i) || [])[1]) || 0;
@@ -296,6 +303,7 @@ function initializeRecordMatchDetails(match, setCount) {
     panel.hidden = setIndex !== 1;
 
     tab.addEventListener("click", () => {
+      if (tab.disabled) return;
       setTabs.querySelectorAll(".record-set-tab").forEach((item) => item.setAttribute("aria-selected", "false"));
       setPanels.querySelectorAll(".record-set-panel").forEach((item) => item.hidden = true);
       tab.setAttribute("aria-selected", "true");
@@ -327,6 +335,18 @@ function updateMatchVideoLink(match, sheet, matchNumber) {
   if (currentControl) currentControl.replaceWith(makeVideoControl(videoUrl));
 }
 
+function updateSetTabAvailability(match, sheet, matchNumber) {
+  match.querySelectorAll(".record-set-panel").forEach((panel, index) => {
+    const setNumber = index + 1;
+    const tab = match.querySelector(`#${panel.getAttribute("aria-labelledby")}`);
+    const hasData = setNumber === 1 || hasSetData(sheet, setNumber, matchNumber);
+    if (!tab) return;
+    tab.disabled = !hasData;
+    if (hasData) tab.removeAttribute("title");
+    else tab.title = "해당 세트 기록이 없습니다.";
+  });
+}
+
 function updatePickRowPlayer(row, player) {
   const groupLabel = row.querySelector(".record-pick-group-label");
   const tooltip = row.querySelector(".record-player-tooltip");
@@ -352,6 +372,7 @@ function normalizeTeamName(name) {
 function updateMatchDetails(match, sheet, matchNumber, participantTeams) {
   const teamNames = [...match.querySelectorAll(".record-team-name span")].map((name) => name.textContent.trim() || "TBD");
   updateMatchVideoLink(match, sheet, matchNumber);
+  updateSetTabAvailability(match, sheet, matchNumber);
   match.querySelectorAll(".record-set-panel").forEach((panel, index) => {
     const setNumber = index + 1;
     const map = valueAt(sheet, `${setNumber}세트 맵`, matchNumber);
@@ -434,6 +455,8 @@ async function loadRecordData() {
       applyMatchTeams(match, sheet, matchNumber);
       match.dataset.setCount = String(getSetCount(sheet));
       applyMatchResult(match, sheet, matchNumber);
+      initializeRecordMatchDetails(match, match.dataset.setCount);
+      updateSetTabAvailability(match, sheet, matchNumber);
     });
 
     recordDataReady = true;

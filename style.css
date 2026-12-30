@@ -1287,6 +1287,12 @@ main > .archive-section:not([hidden]) { flex: 1 0 auto; }
   color: #fff;
   background: #a54824;
 }
+.record-set-tab:disabled {
+  border-color: #ddd4c5;
+  color: #948b7d;
+  background: #eee8dc;
+  cursor: not-allowed;
+}
 .record-set-panel[hidden] {
   display: none;
 }
